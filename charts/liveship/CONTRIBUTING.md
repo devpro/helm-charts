@@ -32,9 +32,11 @@ The same `mongodb-18.6.16.tgz` is used by the sidelab and keeptrack charts — c
 helm template liveship . -f values.yaml -f values.mine.yaml --namespace liveship --debug > temp.yaml
 ```
 
-Useful sanity checks on the output: `helm template liveship .` with nothing set must fail fast asking for a database;
-`--set mongodb.enabled=true` alone must fail asking for `mongodb.auth.rootPassword`;
-`--set ingress.enabled=true` without a host, or an `auth.encryptionKey` that isn't 64 hex characters, must fail with a clear message rather than render something broken.
+The unit tests in `tests/` cover the combinations the chart refuses, and what each DB_TYPE renders:
+
+```bash
+untt .
+```
 
 ## Validate on a local cluster
 
@@ -45,11 +47,24 @@ kubectl create secret docker-registry ghcr-pull -n liveship \
   --docker-server=ghcr.io --docker-username=<github-user> --docker-password=<PAT-with-read:packages>
 ```
 
-Then a minimal `values.mine.yaml` for a demo install:
+Then a minimal `values.mine.yaml` for a demo install, on SQLite:
 
 ```yaml
+image:
+  tag: <tag>
 imagePullSecrets:
   - name: ghcr-pull
+```
+
+Or on the bundled MongoDB replica set:
+
+```yaml
+image:
+  tag: <tag>
+imagePullSecrets:
+  - name: ghcr-pull
+database:
+  type: mongodb
 mongodb:
   enabled: true
   auth:
@@ -61,4 +76,4 @@ helm upgrade --install liveship . -f values.mine.yaml --namespace liveship --cre
 ```
 
 Follow the printed NOTES.txt to seed the first admin user and port-forward to the app.
-Verify login works end-to-end (that exercises MongoDB, `NEXTAUTH_SECRET`, and `NEXTAUTH_URL` at once), then create a connection and re-open it after `kubectl rollout restart` (that exercises `ENCRYPTION_KEY` stability).
+Verify sign-in works end-to-end (that exercises the database, `NEXTAUTH_SECRET`, and `NEXTAUTH_URL` at once), that the worker logs `lineage done`, and on SQLite that the data survives `kubectl delete pod`.

@@ -2,10 +2,10 @@ apiVersion: v2
 name: liveship
 description: >
   One platform for an organization's infrastructure, security posture, and code.
-  Deploys the Liveship application, which reads the same MongoDB database terraform-backend-mongodb writes to.
+  Deploys the Liveship server and its background worker, on SQLite or on a MongoDB replica set, reading the Terraform states terraform-backend-mongodb writes to MongoDB.
 type: application
-version: 0.1.0
-appVersion: "0.1.0"
+version: 0.1.1
+appVersion: "0.1.1"
 keywords:
   - liveship
   - infrastructure

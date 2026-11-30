@@ -1,0 +1,8 @@
+image:
+  tag: ci
+database:
+  type: mongodb
+mongodb:
+  enabled: true
+  auth:
+    rootPassword: ci-root-password

@@ -1,2 +1,2 @@
-database:
-  uri: mongodb://ci-dummy-mongo:27017
+image:
+  tag: ci

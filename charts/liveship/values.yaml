@@ -5,7 +5,7 @@ image:
   # (a PAT with read:packages) or the pull will fail with ImagePullBackOff.
   repository: ghcr.io/devpro/liveship
   pullPolicy: IfNotPresent
-  # -- Defaults to .Chart.AppVersion when empty.
+  # -- Required: the image is private, so the chart has no default tag.
   tag: ""
 
 # -- Required while the GHCR image is private, e.g.:
@@ -17,12 +17,10 @@ imagePullSecrets: []
 nameOverride: ""
 fullnameOverride: ""
 
-# The app is stateless by design: sessions are JWT cookies (NextAuth), every
-# cache (Kubernetes resource-type discovery, git repository cache) lives in
-# MongoDB, and nothing is written to the local filesystem. Scaling out needs
-# nothing beyond raising this — all replicas just have to share the same
-# NEXTAUTH_SECRET and ENCRYPTION_KEY, which the chart's single Secret already
-# guarantees. See also autoscaling and podDisruptionBudget below.
+# -- Server replicas.
+# With DB_TYPE=mongodb, raising this is enough: every cache lives in MongoDB,
+# and every replica shares sessions (JWT cookies signed with the one NEXTAUTH_SECRET) and credentials (the one ENCRYPTION_KEY).
+# With DB_TYPE=sqlite, the database is a file on one volume: the chart refuses more than 1, and autoscaling or a PodDisruptionBudget that keeps a Pod.
 replicaCount: 1
 
 # ── Auth & encryption ─────────────────────────────────────────────────────────
@@ -52,43 +50,71 @@ auth:
   existingSecret: ""
 
 # ── Database ──────────────────────────────────────────────────────────────────
-# Liveship reads the same MongoDB database terraform-backend-mongodb writes to
-# (tf_state, tf_state_lock, user, tenant collections) — point both charts at
-# the same instance and database name to get the Terraform state views.
 database:
-  # -- Full MongoDB connection string, e.g. mongodb+srv://user:pass@cluster.mongodb.net
-  # (database selection is via database.name below, not the URI path).
-  # Not needed if mongodb.enabled=true below — the chart wires that up for you.
-  uri: ""
+  # -- DB_TYPE: "sqlite" or "mongodb".
+  # "sqlite" serves one server Pod, from the file on the persistence volume below.
+  # "mongodb" serves any number of replicas, and needs MONGODB_URI.
+  type: "sqlite"
+  mongodb:
+    # -- MONGODB_URI, a replica set (one member is enough), e.g. mongodb+srv://<user>:<password>@<host>.
+    # Not needed with existingSecret, or with mongodb.enabled=true, which the chart connects to.
+    uri: ""
+    # -- MONGODB_DB, the database terraform-backend-mongodb writes the Terraform states to.
+    dbName: "terraform_backend"
+    # -- Existing Secret with the key MONGODB_URI, taking priority over uri and the bundled mongodb chart.
+    existingSecret: ""
+  sqlite:
+    # -- SQLITE_PATH, an absolute path: the persistence volume is mounted at its folder.
+    path: "/app/data/liveship.db"
 
-  # -- Database name (MONGODB_DB). The app's own default; matches what
-  # terraform-backend-mongodb uses so the two share data out of the box.
-  name: "terraform_backend"
+# ── SQLite volume (DB_TYPE=sqlite) ────────────────────────────────────────────
+# Mounted at the folder of database.sqlite.path.
+persistence:
+  # -- false mounts an emptyDir instead: the data is lost with the Pod.
+  enabled: true
+  # -- Existing PersistentVolumeClaim, instead of creating one.
+  existingClaim: ""
+  # -- Empty for the cluster default.
+  storageClass: ""
+  accessModes:
+    - ReadWriteOnce
+  size: 2Gi
 
-  # -- Use your own pre-created Secret instead of database.uri.
-  # Key expected: MONGODB_URI. Takes priority over database.uri and over the
-  # bundled mongodb chart below.
-  existingSecret: ""
+# ── Background worker ─────────────────────────────────────────────────────────
+# The same image with `node worker.mjs`: it recomputes lineage and refreshes cluster discovery on a schedule.
+# With DB_TYPE=mongodb it is a Deployment of its own, and any number of replicas is safe, the locks living in the database.
+# With DB_TYPE=sqlite it is a second container in the server Pod, as a ReadWriteOnce volume cannot be mounted by a Pod on another node.
+worker:
+  enabled: true
+  # -- DB_TYPE=mongodb only.
+  replicaCount: 1
+  # -- LINEAGE_INTERVAL_MINUTES, 0 disables the job.
+  lineageIntervalMinutes: 60
+  # -- DISCOVERY_REFRESH_MINUTES, 0 disables the job.
+  discoveryRefreshMinutes: 15
+  resources: {}
+  # Runs `node worker.mjs --once` on a schedule instead of a long-running worker, DB_TYPE=mongodb only.
+  cronJob:
+    enabled: false
+    schedule: "*/15 * * * *"
 
 # ── Bundled MongoDB (optional, for a quick disposable demo) ───────────────────
-# Deploys https://github.com/bitnami/charts/blob/main/bitnami/mongodb/values.yaml
-# as a subchart alongside the app. Off by default — prefer a real, backed-up
-# MongoDB (Atlas or self-hosted) for anything you care about; this is
-# uncomfortable to lose, since it's just another Pod with a PVC, not a managed
-# database.
-#
-# When enabled, the chart auto-builds database.uri's connection string from
-# mongodb.auth.rootPassword — set that one field and the wiring is automatic.
-# database.uri / database.existingSecret, if set, always take priority over
-# this (so you can point at an external Mongo even with an unrelated
-# mongodb.enabled=true left over from testing).
+# Deploys https://github.com/bitnami/charts/blob/main/bitnami/mongodb/values.yaml (18.6.16) as a subchart, setting MONGODB_URI.
+# Prefer a real, backed-up MongoDB for anything that matters: this is one Pod with a PVC, not a managed database.
+# The chart builds the connection string from mongodb.auth.rootPassword.
+# database.mongodb.uri and database.mongodb.existingSecret take priority over it.
 mongodb:
   enabled: false
-  architecture: standalone
+  # -- Liveship uses transactions, which a standalone server refuses: one replica set member is enough.
+  architecture: replicaset
+  replicaCount: 1
+  # -- An arbiter only helps an even number of members.
+  arbiter:
+    enabled: false
   auth:
     enabled: true
-    # -- Required when mongodb.enabled=true, unless database.uri or
-    # database.existingSecret is set instead.
+    # -- Required when mongodb.enabled=true, unless database.mongodb.uri or
+    # database.mongodb.existingSecret is set instead.
     # This is intentionally not auto-generated: the same value has to reach
     # both this subchart's own root user AND the app's connection string,
     # and Helm cannot pass a chart-generated value into a subchart's values.
@@ -146,13 +172,15 @@ ingress:
 # The image already runs as a dedicated non-root user (uid 1001, "nextjs") —
 # the contexts below are extra hardening for clusters that mandate it
 # explicitly, off by default so the chart runs unmodified on a plain cluster.
+# -- With DB_TYPE=sqlite, fsGroup defaults to 1001, so the volume is writable by the image user.
 podSecurityContext: {}
   # runAsNonRoot: true
   # runAsUser: 1001
-  # runAsGroup: 1001
   # seccompProfile:
   #   type: RuntimeDefault
 
+# -- Applies to the server and worker containers.
+# readOnlyRootFilesystem works as is: /app/.next/cache, which the Next.js image optimizer writes, and /tmp are emptyDirs, and SQLite writes on its volume.
 containerSecurityContext: {}
   # allowPrivilegeEscalation: false
   # readOnlyRootFilesystem: true
@@ -161,6 +189,7 @@ containerSecurityContext: {}
   #     - ALL
 
 # ── Resources ─────────────────────────────────────────────────────────────────
+# -- Server container, the worker having worker.resources.
 resources: {}
   # requests:
   #   cpu: 100m
@@ -190,8 +219,7 @@ readinessProbe:
   failureThreshold: 3
 
 # ── Autoscaling ───────────────────────────────────────────────────────────────
-# Safe to enable as-is — see the replicaCount note above for why multiple
-# replicas need no extra configuration.
+# DB_TYPE=mongodb only, see replicaCount.
 autoscaling:
   enabled: false
   minReplicas: 1
@@ -201,7 +229,7 @@ autoscaling:
 # ── Pod Disruption Budget ─────────────────────────────────────────────────────
 # Off by default: with replicaCount 1, a PDB with minAvailable=1 blocks
 # voluntary node drains from ever evicting the Pod. Makes sense once you run
-# 2+ replicas.
+# 2+ replicas, so with DB_TYPE=mongodb only.
 podDisruptionBudget:
   enabled: false
   minAvailable: 1
@@ -224,7 +252,7 @@ affinity: {}
 podAnnotations: {}
 podLabels: {}
 
-# ── Extra environment variables passed to the app container ───────────────────
+# ── Extra environment variables passed to the server and worker containers ────
 # Example:
 #   extraEnv:
 #     - name: OTEL_EXPORTER_OTLP_HEADERS

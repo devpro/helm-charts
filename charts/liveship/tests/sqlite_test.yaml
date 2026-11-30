@@ -1,0 +1,181 @@
+suite: sqlite
+templates:
+  - deployment.yaml
+  - pvc.yaml
+  - worker.yaml
+  - configmap.yaml
+  - secret.yaml
+release:
+  name: ls
+set:
+  image.tag: "1.0.1"
+tests:
+  - it: sets DB_TYPE and SQLITE_PATH in the server and worker containers
+    template: deployment.yaml
+    asserts:
+      - lengthEqual:
+          path: spec.template.spec.containers
+          count: 2
+      - contains:
+          path: spec.template.spec.containers[0].env
+          content: {name: DB_TYPE, value: sqlite}
+      - contains:
+          path: spec.template.spec.containers[0].env
+          content: {name: SQLITE_PATH, value: /app/data/liveship.db}
+      - equal:
+          path: spec.template.spec.containers[1].name
+          value: worker
+      - equal:
+          path: spec.template.spec.containers[1].command
+          value: [node, worker.mjs]
+      - contains:
+          path: spec.template.spec.containers[1].env
+          content: {name: DB_TYPE, value: sqlite}
+      - contains:
+          path: spec.template.spec.containers[1].env
+          content: {name: SQLITE_PATH, value: /app/data/liveship.db}
+      - contains:
+          path: spec.template.spec.containers[1].env
+          content: {name: LINEAGE_INTERVAL_MINUTES, value: "60"}
+  - it: recreates the Pod, with fsGroup 1001 and the claim at the folder of the path
+    template: deployment.yaml
+    asserts:
+      - equal:
+          path: spec.strategy.type
+          value: Recreate
+      - equal:
+          path: spec.template.spec.securityContext.fsGroup
+          value: 1001
+      - contains:
+          path: spec.template.spec.containers[0].volumeMounts
+          content: {name: data, mountPath: /app/data}
+      - contains:
+          path: spec.template.spec.containers[1].volumeMounts
+          content: {name: data, mountPath: /app/data}
+      - contains:
+          path: spec.template.spec.volumes
+          content: {name: data, persistentVolumeClaim: {claimName: ls-liveship-data}}
+  - it: mounts the volume at the folder of another path
+    template: deployment.yaml
+    set:
+      database.sqlite.path: /var/lib/liveship/db.sqlite
+    asserts:
+      - contains:
+          path: spec.template.spec.containers[0].env
+          content: {name: SQLITE_PATH, value: /var/lib/liveship/db.sqlite}
+      - contains:
+          path: spec.template.spec.containers[0].volumeMounts
+          content: {name: data, mountPath: /var/lib/liveship}
+  - it: keeps an fsGroup podSecurityContext sets
+    template: deployment.yaml
+    set:
+      podSecurityContext.fsGroup: 2000
+    asserts:
+      - equal:
+          path: spec.template.spec.securityContext.fsGroup
+          value: 2000
+  - it: creates the claim
+    template: pvc.yaml
+    set:
+      persistence.size: 5Gi
+      persistence.storageClass: fast
+    asserts:
+      - equal:
+          path: metadata.name
+          value: ls-liveship-data
+      - equal:
+          path: spec.resources.requests.storage
+          value: 5Gi
+      - equal:
+          path: spec.storageClassName
+          value: fast
+      - equal:
+          path: spec.accessModes
+          value: [ReadWriteOnce]
+  - it: mounts an existing claim without creating one
+    set:
+      persistence.existingClaim: my-claim
+    asserts:
+      - template: pvc.yaml
+        hasDocuments:
+          count: 0
+      - template: deployment.yaml
+        contains:
+          path: spec.template.spec.volumes
+          content: {name: data, persistentVolumeClaim: {claimName: my-claim}}
+  - it: mounts an emptyDir without persistence
+    set:
+      persistence.enabled: false
+    asserts:
+      - template: pvc.yaml
+        hasDocuments:
+          count: 0
+      - template: deployment.yaml
+        contains:
+          path: spec.template.spec.volumes
+          content: {name: data, emptyDir: {}}
+  - it: deploys no worker of its own, nor MONGODB_URI without a MongoDB connection
+    asserts:
+      - template: worker.yaml
+        hasDocuments:
+          count: 0
+      - template: secret.yaml
+        hasDocuments:
+          count: 1
+      - template: configmap.yaml
+        notExists:
+          path: data.MONGODB_DB
+      - template: deployment.yaml
+        lengthEqual:
+          path: spec.template.spec.containers[0].envFrom
+          count: 2
+  - it: leaves the worker out when disabled
+    template: deployment.yaml
+    set:
+      worker.enabled: false
+    asserts:
+      - lengthEqual:
+          path: spec.template.spec.containers
+          count: 1
+  - it: passes MONGODB_URI and MONGODB_DB from database.mongodb.uri
+    set:
+      database.mongodb.uri: mongodb://db:27017/?replicaSet=rs0
+    asserts:
+      - template: secret.yaml
+        documentIndex: 1
+        equal:
+          path: stringData.MONGODB_URI
+          value: mongodb://db:27017/?replicaSet=rs0
+      - template: configmap.yaml
+        equal:
+          path: data.MONGODB_DB
+          value: terraform_backend
+      - template: deployment.yaml
+        contains:
+          path: spec.template.spec.containers[0].envFrom
+          content: {secretRef: {name: ls-liveship-mongo}}
+      - template: deployment.yaml
+        contains:
+          path: spec.template.spec.containers[1].envFrom
+          content: {secretRef: {name: ls-liveship-mongo}}
+  - it: passes MONGODB_URI from an existing Secret
+    set:
+      database.mongodb.existingSecret: my-mongo
+    asserts:
+      - template: secret.yaml
+        hasDocuments:
+          count: 1
+      - template: deployment.yaml
+        contains:
+          path: spec.template.spec.containers[0].envFrom
+          content: {secretRef: {name: my-mongo}}
+  - it: passes MONGODB_URI from the bundled MongoDB
+    set:
+      mongodb.enabled: true
+      mongodb.auth.rootPassword: root-password
+    asserts:
+      - template: secret.yaml
+        documentIndex: 1
+        equal:
+          path: stringData.MONGODB_URI
+          value: mongodb://root:root-password@ls-mongodb-0.ls-mongodb-headless.NAMESPACE.svc:27017/?replicaSet=rs0&authSource=admin

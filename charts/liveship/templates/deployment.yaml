@@ -1,3 +1,4 @@
+{{- $sqlite := include "liveship.sqlite" . }}
 apiVersion: apps/v1
 kind: Deployment
 metadata:
@@ -5,12 +6,20 @@ metadata:
   namespace: {{ .Release.Namespace }}
   labels:
     {{- include "liveship.labels" . | nindent 4 }}
+  {{- if and $sqlite .Values.worker.enabled }}
+  annotations:
+    {{- include "liveship.workerLinterAnnotations" . | nindent 4 }}
+  {{- end }}
 spec:
   replicas: {{ .Values.replicaCount }}
   strategy:
-    # No local state at all (see the replicaCount note in values.yaml) —
-    # always safe to roll without downtime.
+    {{- if $sqlite }}
+    # Two Pods must never open the SQLite file at once.
+    type: Recreate
+    {{- else }}
+    # Every replica keeps its state in MongoDB, so a new Pod can serve beside an old one.
     type: RollingUpdate
+    {{- end }}
   selector:
     matchLabels:
       {{- include "liveship.selectorLabels" . | nindent 6 }}
@@ -38,13 +47,13 @@ spec:
       serviceAccountName: {{ include "liveship.serviceAccountName" . }}
       automountServiceAccountToken: {{ .Values.serviceAccount.automountServiceAccountToken }}
       restartPolicy: Always
-      {{- if .Values.podSecurityContext }}
+      {{- with include "liveship.podSecurityContext" . }}
       securityContext:
-        {{- toYaml .Values.podSecurityContext | nindent 8 }}
+        {{- . | nindent 8 }}
       {{- end }}
       containers:
         - name: liveship
-          image: "{{ .Values.image.repository }}:{{ include "liveship.imageTag" . }}"
+          image: "{{ .Values.image.repository }}:{{ .Values.image.tag }}"
           imagePullPolicy: {{ .Values.image.pullPolicy }}
           {{- if .Values.containerSecurityContext }}
           securityContext:
@@ -55,18 +64,9 @@ spec:
               containerPort: 3000
               protocol: TCP
           envFrom:
-            - configMapRef:
-                name: {{ include "liveship.fullname" . }}-config
-            # The Secrets' keys match the app's env var names exactly
-            # (envFrom has no per-key rename).
-            - secretRef:
-                name: {{ include "liveship.authSecretName" . }}
-            - secretRef:
-                name: {{ include "liveship.mongoSecretName" . }}
-          {{- with .Values.extraEnv }}
+            {{- include "liveship.envFrom" . | nindent 12 }}
           env:
-            {{- toYaml . | nindent 12 }}
-          {{- end }}
+            {{- include "liveship.env" . | nindent 12 }}
           livenessProbe:
             {{- toYaml .Values.livenessProbe | nindent 12 }}
           readinessProbe:
@@ -76,22 +76,61 @@ spec:
             {{- toYaml .Values.resources | nindent 12 }}
           {{- end }}
           volumeMounts:
-            # Writable /tmp and Next.js runtime cache (image optimizer etc.) —
-            # both emptyDirs, so containerSecurityContext.readOnlyRootFilesystem
-            # can be enabled without further changes. Per-Pod caches, not shared
-            # state: nothing the app relies on across replicas or restarts.
+            # Writable /tmp and Next.js runtime cache, so that containerSecurityContext.readOnlyRootFilesystem can be enabled.
+            # Per-Pod caches, nothing the app relies on across replicas or restarts.
             - name: tmp
               mountPath: /tmp
             - name: next-cache
               mountPath: /app/.next/cache
+            {{- if $sqlite }}
+            - name: data
+              mountPath: {{ dir .Values.database.sqlite.path }}
+            {{- end }}
             {{- with .Values.extraVolumeMounts }}
             {{- toYaml . | nindent 12 }}
             {{- end }}
+        {{- if and $sqlite .Values.worker.enabled }}
+        # On SQLite the worker shares the server's volume, which a ReadWriteOnce claim allows to one node only.
+        - name: worker
+          image: "{{ .Values.image.repository }}:{{ .Values.image.tag }}"
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          command: ["node", "worker.mjs"]
+          {{- if .Values.containerSecurityContext }}
+          securityContext:
+            {{- toYaml .Values.containerSecurityContext | nindent 12 }}
+          {{- end }}
+          envFrom:
+            {{- include "liveship.envFrom" . | nindent 12 }}
+          env:
+            {{- include "liveship.workerEnv" . | nindent 12 }}
+            {{- include "liveship.env" . | nindent 12 }}
+          {{- with .Values.worker.resources }}
+          resources:
+            {{- toYaml . | nindent 12 }}
+          {{- end }}
+          volumeMounts:
+            - name: tmp
+              mountPath: /tmp
+            - name: data
+              mountPath: {{ dir .Values.database.sqlite.path }}
+            {{- with .Values.extraVolumeMounts }}
+            {{- toYaml . | nindent 12 }}
+            {{- end }}
+        {{- end }}
       volumes:
         - name: tmp
           emptyDir: {}
         - name: next-cache
           emptyDir: {}
+        {{- if $sqlite }}
+        - name: data
+          {{- if .Values.persistence.enabled }}
+          persistentVolumeClaim:
+            claimName: {{ .Values.persistence.existingClaim | default (printf "%s-data" (include "liveship.fullname" .)) }}
+          {{- else }}
+          emptyDir: {}
+          {{- end }}
+        {{- end }}
         {{- with .Values.extraVolumes }}
         {{- toYaml . | nindent 8 }}
         {{- end }}

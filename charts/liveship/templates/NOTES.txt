@@ -27,28 +27,15 @@
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
   First login
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-  The app has no built-in signup — the first global_admin user is seeded
-  directly into MongoDB with the seed script from the liveship repo:
+  The app has no built-in signup: the first global_admin user is created
+  with the seed script the image holds:
 
-{{- if and .Values.mongodb.enabled (not .Values.database.uri) (not .Values.database.existingSecret) }}
-
-    kubectl port-forward -n {{ .Release.Namespace }} svc/{{ .Release.Name }}-mongodb 27017:27017
-
-  then, from a checkout of https://github.com/devpro/liveship:
-
-    MONGODB_URI='mongodb://root:<mongodb.auth.rootPassword>@localhost:27017/?authSource=admin' \
-    MONGODB_DB='{{ .Values.database.name }}' \
-      node scripts/seed-admin.mjs --username admin --password <choose-one>
-{{- else }}
-
-  From a checkout of https://github.com/devpro/liveship, pointed at the
-  same MongoDB this release uses:
-
-    MONGODB_URI='<your database.uri>' MONGODB_DB='{{ .Values.database.name }}' \
-      node scripts/seed-admin.mjs --username admin --password <choose-one>
+    kubectl exec -n {{ .Release.Namespace }} deploy/{{ include "liveship.fullname" . }} -c liveship -- \
+      node scripts/seed-admin.mjs --username admin --password <password> --tenant <tenant>
+{{- if not (include "liveship.sqlite" .) }}
 
   Not needed if terraform-backend-mongodb (or a previous install) already
-  seeded users into this database — they log straight in.
+  seeded users into this database: they sign in directly.
 {{- end }}
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
@@ -66,15 +53,42 @@
 {{- end }}
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-  Database
+  Database: DB_TYPE={{ .Values.database.type }}
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-  Database: {{ .Values.database.name }}
-{{- if and .Values.mongodb.enabled (not .Values.database.uri) (not .Values.database.existingSecret) }}
-  Using the bundled MongoDB chart — fine for a demo, not backed up. Point
-  database.uri at a real MongoDB before you rely on this data.
+{{- if include "liveship.sqlite" . }}
+  SQLITE_PATH={{ .Values.database.sqlite.path }}
+{{- if .Values.persistence.enabled }}
+  on PersistentVolumeClaim {{ .Values.persistence.existingClaim | default (printf "%s-data" (include "liveship.fullname" .)) }}.
+{{- else }}
+  WARNING: persistence.enabled=false, so the file is on an emptyDir and
+  is lost with the Pod: deleting, rescheduling or upgrading it.
 {{- end }}
-  Terraform state views expect terraform-backend-mongodb writing to this
-  same database — point both charts at the same instance.
+  Back it up with a consistent copy, then download it:
+
+    POD=$(kubectl get pod -n {{ .Release.Namespace }} -l app.kubernetes.io/instance={{ .Release.Name }},app.kubernetes.io/name={{ include "liveship.name" . }} -o jsonpath='{.items[0].metadata.name}')
+    kubectl exec -n {{ .Release.Namespace }} $POD -c liveship -- node -e \
+      "new (require('node:sqlite').DatabaseSync)('{{ .Values.database.sqlite.path }}').exec(\"VACUUM INTO '/tmp/liveship-backup.db'\")"
+    kubectl cp -n {{ .Release.Namespace }} -c liveship $POD:/tmp/liveship-backup.db ./liveship-backup.db
+    kubectl exec -n {{ .Release.Namespace }} $POD -c liveship -- rm /tmp/liveship-backup.db
+{{- end }}
+{{- if include "liveship.mongodb" . }}
+  MONGODB_DB={{ .Values.database.mongodb.dbName }}
+{{- if and .Values.mongodb.enabled (not .Values.database.mongodb.uri) (not .Values.database.mongodb.existingSecret) }}
+  MONGODB_URI is the bundled MongoDB replica set: fine for a demo, not backed up.
+{{- end }}
+{{- end }}
+
+{{- if .Values.worker.enabled }}
+
+  Background worker (lineage every {{ .Values.worker.lineageIntervalMinutes }} min, discovery every {{ .Values.worker.discoveryRefreshMinutes }} min, 0 = off):
+{{- if include "liveship.sqlite" . }}
+    kubectl logs -n {{ .Release.Namespace }} deploy/{{ include "liveship.fullname" . }} -c worker -f
+{{- else if .Values.worker.cronJob.enabled }}
+    CronJob {{ include "liveship.fullname" . }}-worker, schedule "{{ .Values.worker.cronJob.schedule }}"
+{{- else }}
+    kubectl logs -n {{ .Release.Namespace }} deploy/{{ include "liveship.fullname" . }}-worker -f
+{{- end }}
+{{- end }}
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
   Useful commands

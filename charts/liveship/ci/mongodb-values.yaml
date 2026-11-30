@@ -1,0 +1,6 @@
+image:
+  tag: ci
+database:
+  type: mongodb
+  mongodb:
+    uri: mongodb://ci-dummy-mongo:27017

@@ -1,0 +1,6 @@
+image:
+  tag: ci
+database:
+  type: sqlite
+  mongodb:
+    uri: mongodb://ci-dummy-mongo:27017/?replicaSet=rs0

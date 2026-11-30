@@ -1,0 +1,120 @@
+# The rules of liveship.validateValues, which run from secret.yaml.
+suite: values validation
+templates:
+  - secret.yaml
+set:
+  image.tag: "1.0.1"
+tests:
+  - it: renders with sqlite by default
+    asserts:
+      - notFailedTemplate: {}
+  - it: refuses an unknown type
+    set:
+      database.type: mongo
+    asserts:
+      - failedTemplate:
+          errorMessage: database.type (DB_TYPE) must be "mongodb" or "sqlite", not "mongo".
+  - it: requires the image tag, the image being private
+    set:
+      database.type: sqlite
+      image.tag: ""
+    asserts:
+      - failedTemplate:
+          errorMessage: "image.tag is required: the Liveship image is private, so the chart has no default tag."
+  - it: refuses mongodb without MONGODB_URI
+    set:
+      database.type: mongodb
+    asserts:
+      - failedTemplate:
+          errorMessage: "database.type=mongodb needs MONGODB_URI: set database.mongodb.uri, database.mongodb.existingSecret or mongodb.enabled=true."
+  - it: accepts mongodb with a connection string
+    set:
+      database.type: mongodb
+      database.mongodb.uri: mongodb://db:27017
+    asserts:
+      - notFailedTemplate: {}
+  - it: accepts mongodb with an existing Secret
+    set:
+      database.type: mongodb
+      database.mongodb.existingSecret: liveship-mongo
+    asserts:
+      - notFailedTemplate: {}
+  - it: requires the root password of the bundled MongoDB
+    set:
+      database.type: mongodb
+      mongodb.enabled: true
+    asserts:
+      - failedTemplate:
+          errorMessage: mongodb.auth.rootPassword is required when mongodb.enabled=true (unless database.mongodb.uri or database.mongodb.existingSecret is set instead).
+  - it: refuses a standalone bundled MongoDB
+    set:
+      database.type: mongodb
+      mongodb.enabled: true
+      mongodb.auth.rootPassword: root-password
+      mongodb.architecture: standalone
+    asserts:
+      - failedTemplate:
+          errorMessage: "mongodb.architecture must be replicaset: Liveship uses transactions, which a standalone MongoDB refuses."
+  - it: accepts sqlite alone
+    set:
+      database.type: sqlite
+    asserts:
+      - notFailedTemplate: {}
+  - it: accepts sqlite with each MongoDB connection
+    set:
+      database.type: sqlite
+      database.mongodb.uri: mongodb://db:27017
+      mongodb.enabled: true
+      mongodb.auth.rootPassword: root-password
+    asserts:
+      - notFailedTemplate: {}
+  - it: refuses a relative SQLite path
+    set:
+      database.type: sqlite
+      database.sqlite.path: data/liveship.db
+    asserts:
+      - failedTemplate:
+          errorMessage: "database.sqlite.path (SQLITE_PATH) must be an absolute path: its folder is where the volume is mounted."
+  - it: refuses several replicas on sqlite
+    set:
+      database.type: sqlite
+      replicaCount: 2
+    asserts:
+      - failedTemplate:
+          errorMessage: "database.type=sqlite runs one server Pod, as two Pods must never open the database file at once: set replicaCount=1."
+  - it: refuses autoscaling on sqlite
+    set:
+      database.type: sqlite
+      autoscaling.enabled: true
+    asserts:
+      - failedTemplate:
+          errorMessage: "database.type=sqlite runs one server Pod, as two Pods must never open the database file at once: set autoscaling.enabled=false."
+  - it: refuses a PodDisruptionBudget keeping a Pod on sqlite
+    set:
+      database.type: sqlite
+      podDisruptionBudget.enabled: true
+      podDisruptionBudget.minAvailable: "50%"
+    asserts:
+      - failedTemplate:
+          errorMessage: "database.type=sqlite runs one server Pod, which a PodDisruptionBudget keeping a Pod would never let a node drain evict: set podDisruptionBudget.enabled=false."
+  - it: accepts a PodDisruptionBudget keeping no Pod on sqlite
+    set:
+      database.type: sqlite
+      podDisruptionBudget.enabled: true
+      podDisruptionBudget.minAvailable: 0
+    asserts:
+      - notFailedTemplate: {}
+  - it: refuses the worker CronJob on sqlite
+    set:
+      database.type: sqlite
+      worker.cronJob.enabled: true
+    asserts:
+      - failedTemplate:
+          errorMessage: "worker.cronJob.enabled needs database.type=mongodb: on sqlite the worker runs beside the server, on the same volume."
+  - it: refuses an encryption key of the wrong shape
+    set:
+      database.type: sqlite
+      auth.encryptionKey: too-short
+    asserts:
+      - failedTemplate:
+          errorMessage: auth.encryptionKey must be exactly 64 hex characters (openssl rand -hex 32) — the app refuses any other shape at startup.

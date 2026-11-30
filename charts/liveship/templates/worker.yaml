@@ -1,0 +1,112 @@
+{{/*
+Pod of the worker on mongo, run as a Deployment or a CronJob.
+*/}}
+{{- define "liveship.workerPodSpec" -}}
+# A failed --once run is retried within the Job, and the long-running worker always restarts.
+restartPolicy: {{ ternary "OnFailure" "Always" .Values.worker.cronJob.enabled }}
+{{- with .Values.imagePullSecrets }}
+imagePullSecrets:
+  {{- toYaml . | nindent 2 }}
+{{- end }}
+serviceAccountName: {{ include "liveship.serviceAccountName" . }}
+automountServiceAccountToken: {{ .Values.serviceAccount.automountServiceAccountToken }}
+{{- with include "liveship.podSecurityContext" . }}
+securityContext:
+  {{- . | nindent 2 }}
+{{- end }}
+containers:
+  - name: worker
+    image: "{{ .Values.image.repository }}:{{ .Values.image.tag }}"
+    imagePullPolicy: {{ .Values.image.pullPolicy }}
+    command: {{ ternary (list "node" "worker.mjs" "--once") (list "node" "worker.mjs") .Values.worker.cronJob.enabled | toJson }}
+    {{- if .Values.containerSecurityContext }}
+    securityContext:
+      {{- toYaml .Values.containerSecurityContext | nindent 6 }}
+    {{- end }}
+    envFrom:
+      {{- include "liveship.envFrom" . | nindent 6 }}
+    env:
+      {{- include "liveship.workerEnv" . | nindent 6 }}
+      {{- include "liveship.env" . | nindent 6 }}
+    {{- with .Values.worker.resources }}
+    resources:
+      {{- toYaml . | nindent 6 }}
+    {{- end }}
+    volumeMounts:
+      - name: tmp
+        mountPath: /tmp
+      {{- with .Values.extraVolumeMounts }}
+      {{- toYaml . | nindent 6 }}
+      {{- end }}
+volumes:
+  - name: tmp
+    emptyDir: {}
+  {{- with .Values.extraVolumes }}
+  {{- toYaml . | nindent 2 }}
+  {{- end }}
+{{- with .Values.nodeSelector }}
+nodeSelector:
+  {{- toYaml . | nindent 2 }}
+{{- end }}
+{{- with .Values.affinity }}
+affinity:
+  {{- toYaml . | nindent 2 }}
+{{- end }}
+{{- with .Values.tolerations }}
+tolerations:
+  {{- toYaml . | nindent 2 }}
+{{- end }}
+{{- end }}
+{{- if and .Values.worker.enabled (not (include "liveship.sqlite" .)) }}
+{{- $annotations := dict "checksum/config" (include (print $.Template.BasePath "/configmap.yaml") . | sha256sum) "checksum/secret" (include (print $.Template.BasePath "/secret.yaml") . | sha256sum) }}
+{{- if .Values.worker.cronJob.enabled }}
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: {{ include "liveship.fullname" . }}-worker
+  namespace: {{ .Release.Namespace }}
+  labels:
+    {{- include "liveship.workerLabels" . | nindent 4 }}
+  annotations:
+    {{- include "liveship.workerLinterAnnotations" . | nindent 4 }}
+spec:
+  schedule: {{ .Values.worker.cronJob.schedule | quote }}
+  # A run still going has its jobs locked in the database: a second one would only wait.
+  concurrencyPolicy: Forbid
+  jobTemplate:
+    spec:
+      backoffLimit: 2
+      template:
+        metadata:
+          labels:
+            {{- include "liveship.workerSelectorLabels" . | nindent 12 }}
+          annotations:
+            {{- toYaml $annotations | nindent 12 }}
+        spec:
+          {{- include "liveship.workerPodSpec" . | nindent 10 }}
+{{- else }}
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ include "liveship.fullname" . }}-worker
+  namespace: {{ .Release.Namespace }}
+  labels:
+    {{- include "liveship.workerLabels" . | nindent 4 }}
+  annotations:
+    {{- include "liveship.workerLinterAnnotations" . | nindent 4 }}
+spec:
+  # Schedules and locks live in the database, so any number of replicas runs each job once.
+  replicas: {{ .Values.worker.replicaCount }}
+  selector:
+    matchLabels:
+      {{- include "liveship.workerSelectorLabels" . | nindent 6 }}
+  template:
+    metadata:
+      labels:
+        {{- include "liveship.workerSelectorLabels" . | nindent 8 }}
+      annotations:
+        {{- toYaml $annotations | nindent 8 }}
+    spec:
+      {{- include "liveship.workerPodSpec" . | nindent 6 }}
+{{- end }}
+{{- end }}

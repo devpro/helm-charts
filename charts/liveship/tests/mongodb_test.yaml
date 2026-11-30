@@ -1,0 +1,131 @@
+suite: mongodb
+templates:
+  - deployment.yaml
+  - worker.yaml
+  - secret.yaml
+  - pvc.yaml
+  - configmap.yaml
+release:
+  name: lm
+  namespace: apps
+set:
+  image.tag: "1.0.1"
+  database.type: mongodb
+  database.mongodb.uri: mongodb://db:27017/?replicaSet=rs0
+tests:
+  - it: sets DB_TYPE=mongodb, without SQLITE_PATH, and rolls
+    template: deployment.yaml
+    asserts:
+      - contains:
+          path: spec.template.spec.containers[0].env
+          content: {name: DB_TYPE, value: mongodb}
+      - notContains:
+          path: spec.template.spec.containers[0].env
+          content: {name: SQLITE_PATH, value: /app/data/liveship.db}
+      - equal:
+          path: spec.strategy.type
+          value: RollingUpdate
+      - lengthEqual:
+          path: spec.template.spec.containers
+          count: 1
+      - notExists:
+          path: spec.template.spec.securityContext
+  - it: sets MONGODB_DB from database.mongodb.dbName
+    template: configmap.yaml
+    set:
+      database.mongodb.dbName: liveship
+    asserts:
+      - equal:
+          path: data.MONGODB_DB
+          value: liveship
+  - it: runs the worker as a Deployment of its own, which the server selector does not match
+    template: worker.yaml
+    set:
+      worker.replicaCount: 2
+      worker.lineageIntervalMinutes: 0
+      worker.resources.requests.cpu: 50m
+    asserts:
+      - isKind:
+          of: Deployment
+      - equal:
+          path: spec.replicas
+          value: 2
+      - equal:
+          path: spec.template.metadata.labels["app.kubernetes.io/name"]
+          value: liveship-worker
+      - equal:
+          path: spec.template.spec.containers[0].command
+          value: [node, worker.mjs]
+      - contains:
+          path: spec.template.spec.containers[0].env
+          content: {name: DB_TYPE, value: mongodb}
+      - contains:
+          path: spec.template.spec.containers[0].env
+          content: {name: LINEAGE_INTERVAL_MINUTES, value: "0"}
+      - contains:
+          path: spec.template.spec.containers[0].envFrom
+          content: {secretRef: {name: lm-liveship-mongo}}
+      - equal:
+          path: spec.template.spec.containers[0].resources.requests.cpu
+          value: 50m
+  - it: runs the worker once on a schedule as a CronJob
+    template: worker.yaml
+    set:
+      worker.cronJob.enabled: true
+      worker.cronJob.schedule: "0 * * * *"
+    asserts:
+      - isKind:
+          of: CronJob
+      - equal:
+          path: spec.schedule
+          value: "0 * * * *"
+      - equal:
+          path: spec.jobTemplate.spec.template.spec.containers[0].command
+          value: [node, worker.mjs, --once]
+      - contains:
+          path: spec.jobTemplate.spec.template.spec.containers[0].env
+          content: {name: DB_TYPE, value: mongodb}
+  - it: deploys no worker when disabled
+    template: worker.yaml
+    set:
+      worker.enabled: false
+    asserts:
+      - hasDocuments:
+          count: 0
+  - it: reads an existing Secret
+    template: deployment.yaml
+    set:
+      database.mongodb.uri: ""
+      database.mongodb.existingSecret: my-mongo
+    asserts:
+      - contains:
+          path: spec.template.spec.containers[0].envFrom
+          content: {secretRef: {name: my-mongo}}
+  - it: creates no claim
+    template: pvc.yaml
+    asserts:
+      - hasDocuments:
+          count: 0
+  - it: connects to the bundled replica set through its members and name
+    template: secret.yaml
+    documentIndex: 1
+    set:
+      database.mongodb.uri: ""
+      mongodb.enabled: true
+      mongodb.auth.rootPassword: root-password
+    asserts:
+      - equal:
+          path: stringData.MONGODB_URI
+          value: mongodb://root:root-password@lm-mongodb-0.lm-mongodb-headless.apps.svc:27017/?replicaSet=rs0&authSource=admin
+  - it: lists every member of a larger bundled replica set
+    template: secret.yaml
+    documentIndex: 1
+    set:
+      database.mongodb.uri: ""
+      mongodb.enabled: true
+      mongodb.auth.rootPassword: root-password
+      mongodb.replicaCount: 3
+    asserts:
+      - equal:
+          path: stringData.MONGODB_URI
+          value: mongodb://root:root-password@lm-mongodb-0.lm-mongodb-headless.apps.svc:27017,lm-mongodb-1.lm-mongodb-headless.apps.svc:27017,lm-mongodb-2.lm-mongodb-headless.apps.svc:27017/?replicaSet=rs0&authSource=admin
