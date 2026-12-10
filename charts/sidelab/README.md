@@ -14,7 +14,7 @@ helm upgrade --install sidelab devpro/sidelab \
 
 > **Tip:** Every option is documented in [values.yaml](values.yaml).
 
-## Upgrade to 0.2.0
+## Upgrade to 0.1.13
 
 The launcher runs as uid 1000, with no capability and a read-only root filesystem.
 The pod's `fsGroup` makes the data volume writable on volume types that apply it.
