@@ -106,7 +106,7 @@ spec:
               mountPath: /app/config
               readOnly: true
             {{- end }}
-            # Writable /tmp, needed if you enable containerSecurityContext.readOnlyRootFilesystem
+            # Writable /tmp, needed by containerSecurityContext.readOnlyRootFilesystem
             - name: tmp
               mountPath: /tmp
             {{- with .Values.extraVolumeMounts }}

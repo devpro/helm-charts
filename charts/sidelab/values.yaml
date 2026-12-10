@@ -155,20 +155,25 @@ ingress:
     enabled: false
     secretName: "sidelab-tls"
 
-podSecurityContext: {}
-  # runAsNonRoot: true
-  # runAsUser: 1000
-  # runAsGroup: 1000
-  # fsGroup: 1000
-  # seccompProfile:
-  #   type: RuntimeDefault
+# -- Runs as the image's node user, the group owning the data volume on the volume types that apply fsGroup.
+# A hostPath volume (MicroK8s microk8s-hostpath, k3s local-path) does not: files a root launcher wrote there need chown -R 1000:1000 on the node.
+podSecurityContext:
+  runAsNonRoot: true
+  runAsUser: 1000
+  runAsGroup: 1000
+  fsGroup: 1000
+  # changes ownership only when the volume root does not match, so a large course cache does not slow every start
+  fsGroupChangePolicy: OnRootMismatch
+  seccompProfile:
+    type: RuntimeDefault
 
-containerSecurityContext: {}
-  # allowPrivilegeEscalation: false
-  # readOnlyRootFilesystem: true
-  # capabilities:
-  #   drop:
-  #     - ALL
+# -- The launcher writes only to /app/data and /tmp, both volumes.
+containerSecurityContext:
+  allowPrivilegeEscalation: false
+  readOnlyRootFilesystem: true
+  capabilities:
+    drop:
+      - ALL
 
 resources: {}
   # requests:
