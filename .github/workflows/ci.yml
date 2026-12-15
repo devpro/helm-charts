@@ -23,15 +23,14 @@ env:
 jobs:
   markup-lint:
     name: Markup
-    uses: devpro/github-workflow-parts/.github/workflows/reusable-markup-lint.yml@3383097f9def1240f0da277934cd3b8af5e88a9b
+    uses: devpro/github-workflow-parts/.github/workflows/reusable-markup-lint.yml@cab5721c896a7929bb84381a391df161e70facc9
 
   # The VitePress site is published by the GitLab pipeline, as the Pages of this repository serve the chart repository.
   docs:
     name: Docs
-    uses: devpro/github-workflow-parts/.github/workflows/reusable-node-quality.yml@3383097f9def1240f0da277934cd3b8af5e88a9b
+    uses: devpro/github-workflow-parts/.github/workflows/reusable-node-quality.yml@cab5721c896a7929bb84381a391df161e70facc9
     with:
       job-name: Docs
-      workflow-parts-version: 3383097f9def1240f0da277934cd3b8af5e88a9b
 
   charts:
     name: Charts
@@ -49,14 +48,15 @@ jobs:
         with:
           # note: important to have chart-testing work (see https://github.com/helm/chart-testing/issues/186)
           fetch-depth: 0
+          persist-credentials: false
       - name: Install Helm
-        uses: devpro/github-workflow-parts/actions/helm/setup@3383097f9def1240f0da277934cd3b8af5e88a9b
+        uses: devpro/github-workflow-parts/actions/helm/setup@cab5721c896a7929bb84381a391df161e70facc9
       - name: Install kube-linter
-        uses: devpro/github-workflow-parts/actions/kube-linter/setup@3383097f9def1240f0da277934cd3b8af5e88a9b
+        uses: devpro/github-workflow-parts/actions/kube-linter/setup@cab5721c896a7929bb84381a391df161e70facc9
       - name: Run kube-linter
         run: kube-linter lint charts --config .kube-linter.yaml
       - name: Set up chart-testing
-        uses: devpro/github-workflow-parts/actions/chart-testing/setup@3383097f9def1240f0da277934cd3b8af5e88a9b
+        uses: devpro/github-workflow-parts/actions/chart-testing/setup@cab5721c896a7929bb84381a391df161e70facc9
       - name: Add dependency chart repositories
         run: ./scripts/add_helm_repo.sh
       - name: List changed charts
@@ -72,12 +72,12 @@ jobs:
         if: steps.list-changed.outputs.changed == 'true'
         run: ct lint $CHARTS_DIRECTORIES_ARG --target-branch "$DEFAULT_BRANCH"
       - name: Install kubeconform
-        uses: devpro/github-workflow-parts/actions/kubeconform/setup@3383097f9def1240f0da277934cd3b8af5e88a9b
+        uses: devpro/github-workflow-parts/actions/kubeconform/setup@cab5721c896a7929bb84381a391df161e70facc9
       - name: Validate manifests against the Kubernetes schemas
         run: ./scripts/validate_charts.sh
       # The standalone binary of the helm-unittest plugin, so no plugin is installed into Helm.
       - name: Install helm-unittest
-        uses: devpro/github-workflow-parts/actions/helm-unittest/setup@3383097f9def1240f0da277934cd3b8af5e88a9b
+        uses: devpro/github-workflow-parts/actions/helm-unittest/setup@cab5721c896a7929bb84381a391df161e70facc9
       - name: Run chart unit tests
         run: |
           charts=$(dirname charts/*/tests | sort -u)
@@ -95,15 +95,16 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
+          persist-credentials: false
       - name: Install Helm
-        uses: devpro/github-workflow-parts/actions/helm/setup@3383097f9def1240f0da277934cd3b8af5e88a9b
+        uses: devpro/github-workflow-parts/actions/helm/setup@cab5721c896a7929bb84381a391df161e70facc9
       - name: Set up chart-testing
-        uses: devpro/github-workflow-parts/actions/chart-testing/setup@3383097f9def1240f0da277934cd3b8af5e88a9b
+        uses: devpro/github-workflow-parts/actions/chart-testing/setup@cab5721c896a7929bb84381a391df161e70facc9
       - name: Add dependency chart repositories
         run: ./scripts/add_helm_repo.sh
       # kind and kubectl are installed by an action of the workflow parts, as helm/kind-action is a JavaScript action, and a container image has neither preinstalled.
       - name: Install kind and kubectl
-        uses: devpro/github-workflow-parts/actions/kind/setup@3383097f9def1240f0da277934cd3b8af5e88a9b
+        uses: devpro/github-workflow-parts/actions/kind/setup@cab5721c896a7929bb84381a391df161e70facc9
       # The cluster name carries the run, so two runs on one Docker daemon never share a cluster.
       - name: Create kind cluster
         id: create-cluster

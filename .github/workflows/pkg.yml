@@ -20,6 +20,4 @@ concurrency:
 jobs:
   helm-publication:
     name: Helm
-    uses: devpro/github-workflow-parts/.github/workflows/reusable-helm-publication.yml@3383097f9def1240f0da277934cd3b8af5e88a9b
-    with:
-      workflow-parts-version: 3383097f9def1240f0da277934cd3b8af5e88a9b
+    uses: devpro/github-workflow-parts/.github/workflows/reusable-helm-publication.yml@cab5721c896a7929bb84381a391df161e70facc9

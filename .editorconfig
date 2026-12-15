@@ -6,13 +6,9 @@ end_of_line = lf
 indent_size = 2
 indent_style = space
 insert_final_newline = true
-trim_trailing_whitespace = true
 max_line_length = 180
-
-# Workflow files are read by tools that refuse a byte order mark.
-[.github/workflows/*.yml]
-charset = utf-8
+trim_trailing_whitespace = true
 
 [*.md]
-trim_trailing_whitespace = false
 max_line_length = 240
+trim_trailing_whitespace = false
