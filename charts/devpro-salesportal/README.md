@@ -1,6 +1,6 @@
 # Helm chart for Devpro Sales Portal
 
-This is the official Helm chart to install [Devpro Sales Portal](https://github.com/devpro/sales-portal) on a Kubernetes cluster.
+This is the official Helm chart of [Devpro Sales Portal](https://github.com/devpro/sales-portal).
 
 ## Getting started
 
@@ -8,7 +8,7 @@ Start with the [documentation](https://kwt.devpro.fr/custom-charts/sales-portal.
 
 ## Usage
 
-Add [Helm](https://helm.sh) repository:
+Add the [Helm](https://helm.sh) repository:
 
 ```bash
 helm repo add devpro https://devpro.github.io/helm-charts
@@ -23,7 +23,7 @@ Install the application:
 helm upgrade --install sales-portal devpro/sales-portal -f values.yaml --create-namespace --namespace sales-portal
 ```
 
-Uninstall the chart and clean-up the cluster:
+Uninstall the chart and delete its namespace:
 
 ```bash
 helm delete sales-portal

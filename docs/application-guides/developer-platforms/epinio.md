@@ -1,23 +1,23 @@
 # Epinio
 
-Let's see how to run [Epinio](https://epinio.io/) ([docs.epinio.io](https://docs.epinio.io/)) in a Kubernetes cluster.
+This guide shows how to run [Epinio](https://epinio.io/) ([docs.epinio.io](https://docs.epinio.io/)) in a Kubernetes cluster.
 
 > Epinio is an application Platform.
 > It deploys on Kubernetes and allows application developers and operators to work together without stepping on each others work.
 
 ## CLI
 
-Download [`epinio` (Epinio CLI)](https://github.com/epinio/epinio/releases/).
+Download the [Epinio CLI (`epinio`)](https://github.com/epinio/epinio/releases/).
 
 ## Configuration
 
-We'll use the [official Helm chart](https://artifacthub.io/packages/helm/epinio/epinio):
+This guide uses the [official Helm chart](https://artifacthub.io/packages/helm/epinio/epinio):
 
 - [values.yaml](https://github.com/epinio/helm-charts/blob/main/chart/epinio/values.yaml)
 
 ## Deployment
 
-💡 `cert-manager` must be installed
+💡 `cert-manager` must be installed.
 
 ```bash
 # adds Helm chart repository

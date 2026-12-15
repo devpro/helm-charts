@@ -2,7 +2,7 @@
 
 ## Update chart dependencies
 
-1. Add Bitnami chart repository:
+1. Add the Bitnami chart repository:
 
     ```bash
     helm repo add bitnami https://charts.bitnami.com/bitnami
@@ -15,7 +15,7 @@
     helm search repo -l bitnami/mongodb --versions
     ```
 
-3. Edit manually `Chart.yaml` with the new version
+3. Set the new version in `Chart.yaml`.
 
 4. Update `Chart.lock`:
 
@@ -27,7 +27,8 @@
 
 ### ngrok
 
-Deploy on a cluster with ngrok for the ingress and certificate (ngrok operator must be installed with Helm):
+Deploy on a cluster where ngrok provides the ingress and the certificate.
+The ngrok operator must already be installed with Helm.
 
 ```bash
 helm upgrade --install sales-portal . -f values.yaml --namespace sales-portal --create-namespace \
@@ -48,19 +49,19 @@ helm upgrade --install sales-portal . -f values.yaml --namespace sales-portal --
   --set dotnet.enableOpenTelemetry=true
 ```
 
-Check everything is ok:
+Check the result:
 
 ```bash
 kubectl get all -n sales-portal
 ```
 
-Optionally forwards MongoDB port for local access and open MongoDB compass (`mongodb://localhost:27017/`, `root/admin`):
+To look at the database, forward the MongoDB port, then open MongoDB Compass (`mongodb://localhost:27017/`, `root/admin`):
 
 ```bash
 kubectl port-forward service/sales-portal-mongodb 27017:27017 -n sales-portal
 ```
 
-Clean-up:
+Clean up:
 
 ```bash
 helm delete sales-portal -n sales-portal

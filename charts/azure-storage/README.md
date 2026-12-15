@@ -1,8 +1,8 @@
 # Azure Storage
 
-This Helm chart will install the Kubernetes objects to be able to use Azure storage, to be able to create persistent volume claims.
+This Helm chart installs the Kubernetes objects that persistent volume claims need to use Azure storage.
 
-💡 Kubernetes objects will be installed in `kube-system` namespace
+💡 The Kubernetes objects are installed in the `kube-system` namespace.
 
 ## What is installed
 
@@ -29,9 +29,9 @@ az storage account create --name <staname> --resource-group <rg_name> --location
 
 ### Azure Cloud Config encrypted data
 
-💡 Azure Cloud Config is needed by Azure CSI drivers and We can make it available in the container as a secret (see [Read cloud config from Kubernetes secrets](https://github.com/kubernetes-sigs/azuredisk-csi-driver/blob/master/docs/read-from-secret.md))
+💡 The Azure CSI drivers need the Azure Cloud Config, which a Secret can hold (see [Read cloud config from Kubernetes secrets](https://github.com/kubernetes-sigs/azuredisk-csi-driver/blob/master/docs/read-from-secret.md)).
 
-- Create `azure.json` file locally ([example](https://github.com/kubernetes-sigs/azuredisk-csi-driver/blob/master/deploy/example/azure.json))
+- Create the `azure.json` file locally ([example](https://github.com/kubernetes-sigs/azuredisk-csi-driver/blob/master/deploy/example/azure.json))
 
 ```json
 {
@@ -55,13 +55,13 @@ az storage account create --name <staname> --resource-group <rg_name> --location
 }
 ```
 
-- Get base64 encoding value
+- Encode it in base64
 
 ```bash
 cloud_config_base64=$(cat azure.json | base64 | awk '{printf $0}')
 ```
 
-- Get encrypted value from kubeseal output (spec.encrypteData.cloud-config)
+- Read the encrypted value in the output of `kubeseal` (`spec.encryptedData.cloud-config`)
 
 ```bash
 cat <<EOF | kubeseal -o yaml
@@ -107,7 +107,7 @@ helm upgrade --install -f values.yaml --create-namespace \
   --set azureFile.skuName=Standard_LRS \
   --set azureFile.location=westeurope \
   --set azureFile.storageAccount=<staname> \
-  --set annotations."storageclass\.kubernetes\.io/is-default-class"="\"true\""
+  --set annotations."storageclass\.kubernetes\.io/is-default-class"="\"true\"" \
   --namespace kube-system azure-storage .
 
 # checks everything is ok
@@ -120,6 +120,6 @@ helm uninstall azure-storage -n kube-system
 ## How to investigate
 
 ```bash
-# checks existings resources
+# checks existing resources
 kubectl get sc,clusterrole,clusterrolebinding | grep azure
 ```

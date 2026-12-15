@@ -1,10 +1,10 @@
 # PostgreSQL
 
-Let's see how to run [PostgreSQL](https://www.postgresql.org/) ([code](https://github.com/postgres/postgres)) in a Kubernetes cluster.
+This guide shows how to run [PostgreSQL](https://www.postgresql.org/) ([code](https://github.com/postgres/postgres)) in a Kubernetes cluster.
 
 ## Configuration
 
-We'll use the [Bitnami's Helm chart](https://bitnami.com/stack/postgresql/helm) ([code](https://github.com/bitnami/charts/blob/main/bitnami/postgresql)):
+This guide uses the [Bitnami Helm chart](https://bitnami.com/stack/postgresql/helm) ([code](https://github.com/bitnami/charts/blob/main/bitnami/postgresql)):
 
 - [values.yaml](https://github.com/bitnami/charts/blob/main/bitnami/postgresql/values.yaml)
 

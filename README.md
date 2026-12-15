@@ -4,42 +4,39 @@
 [![PKG](https://github.com/devpro/helm-charts/actions/workflows/pkg.yml/badge.svg)](https://github.com/devpro/helm-charts/actions/workflows/pkg.yml)
 [![GitLab Pipeline Status](https://gitlab.com/devpro-labs/automation/helm-charts/badges/main/pipeline.svg)](https://gitlab.com/devpro-labs/automation/helm-charts/-/pipelines)
 
-Welcome! This project provides:
+This project provides:
 
-- **Curated guides**: Step-by-step instructions for installing popular applications using their official Helm charts in a Kubernetes cluster.
-- **Custom Helm charts**: A collection of charts that were created for deploying unique workloads on Kubernetes.
+- **Curated guides**: step-by-step instructions to install popular applications in a Kubernetes cluster with their official Helm charts.
+- **Custom Helm charts**: a collection of charts for custom applications, and for third-party ones packaged for convenience.
 
-Whether you're deploying custom solutions or setting up well-known applications like NGINX or Prometheus,
-this repository aims to simplify your Kubernetes journey with tested configurations and clear documentation.
+🚀 The [Kube Workload Toolkit](https://kwt.devpro.fr/) is the place to start.
 
-🚀 Get started with the [Kube Workload Toolkit](https://kwt.devpro.fr/)
-
-Feel free to [contribute](CONTRIBUTING.md)!
+Contributions are welcome: see the [contributing guide](CONTRIBUTING.md).
 
 ## Usage
 
 ### From Helm CLI
 
 ```bash
-# checks helm is installed
+# checks that Helm is installed
 helm version
 
-# if not already done, adds devpro repository in helm
+# adds the devpro repository, only needed once
 helm repo add devpro https://devpro.github.io/helm-charts
 
-# refreshes helm repository informations
+# refreshes the repositories
 helm repo update
 
-# searches for a specific package from the command line
+# searches for a chart
 helm search repo -l <package_name>
 
-# installs a package
+# installs a chart
 helm install <package_name>
 ```
 
-### From ArgoCD
+### From Argo CD
 
-- Create a git repository to store Kubernetes definition files (GitOps approach)
+- Create a git repository for the Kubernetes definition files (GitOps approach)
 
 ```yaml
 # wordpress/Chart.yaml
@@ -55,11 +52,11 @@ dependencies:
     repository: https://devpro.github.io/helm-charts
 ```
 
-- Create a new application in ArgoCD to reference the git repository with the path to the folder
+- Create an application in Argo CD that refers to the git repository and the path of the folder
 
 ### From Fleet
 
-- Create a git repository to store Kubernetes definition files (GitOps approach)
+- Create a git repository for the Kubernetes definition files (GitOps approach)
 
 ```yaml
 # wordpress/fleet.yaml
@@ -71,13 +68,13 @@ helm:
   releaseName: wordpress
 ```
 
-- Create a GitRepo to reference the git repository with the path to the folder
+- Create a `GitRepo` that refers to the git repository and the path of the folder
 
 ### From Rancher
 
-- In your cluster
-  - Go to "Apps" > "Repositories", click on "Create" and enter `https://devpro.github.io/helm-charts` as "Index URL", then click on "Create"
-  - Go to "Apps" > "Charts", look at the available applications (charts) and install the one(s) you want
+- Open the cluster
+- In **Apps > Repositories**, click **Create**, enter `https://devpro.github.io/helm-charts` as **Index URL**, then click **Create**
+- In **Apps > Charts**, select a chart and install it
 
 ## Samples
 

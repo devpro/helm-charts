@@ -1,6 +1,6 @@
 # Sealed Secrets
 
-Let's see how to run [Sealed Secrets](https://github.com/bitnami-labs/sealed-secrets/) in a Kubernetes cluster.
+This guide shows how to run [Sealed Secrets](https://github.com/bitnami-labs/sealed-secrets/) in a Kubernetes cluster.
 
 ## CLI
 
@@ -14,13 +14,14 @@ rm kubeseal
 
 ## Configuration
 
-We'll use the [official Helm chart](https://github.com/bitnami-labs/sealed-secrets/tree/main/helm/sealed-secrets):
+This guide uses the [official Helm chart](https://github.com/bitnami-labs/sealed-secrets/tree/main/helm/sealed-secrets):
 
 - [values.yaml](https://github.com/bitnami-labs/sealed-secrets/blob/main/helm/sealed-secrets/values.yaml)
 
 ## Deployment
 
-💡 Helm release name must be "sealed-secrets-controller" in order for kubeseal to work by default (or use `kubeseal --controller-name sealed-secrets <args>`) and be installed in `kube-system` namespace
+💡 By default, `kubeseal` looks for a release named `sealed-secrets-controller` in the `kube-system` namespace.
+Another release name needs `kubeseal --controller-name <name>`.
 
 ```bash
 # adds Helm chart repository
@@ -42,7 +43,7 @@ helm delete sealed-secrets-controller -n kube-system
 
 ### Generate the sealed secret manifest
 
-Use kubeseal (kubeconfig must be configured to the cluster where sealed secret has been installed):
+Run `kubeseal`, with a kubeconfig of the cluster where Sealed Secrets is installed:
 
 ```bash
 kubectl create secret xxx --namespace=yyy --dry-run=client -o yaml | kubeseal -o yaml > sealedsecret.yaml

@@ -1,10 +1,10 @@
 # Argo CD
 
-Let's see how to run [Argo CD](https://argoproj.github.io/cd) in a Kubernetes cluster.
+This guide shows how to run [Argo CD](https://argoproj.github.io/cd) in a Kubernetes cluster.
 
 ## Configuration
 
-We'll use the [official Helm chart](https://github.com/argoproj/argo-helm/tree/main/charts/argo-cd):
+This guide uses the [official Helm chart](https://github.com/argoproj/argo-helm/tree/main/charts/argo-cd):
 
 - [values.yaml](https://github.com/argoproj/argo-helm/blob/main/charts/argo-cd/values.yaml)
 

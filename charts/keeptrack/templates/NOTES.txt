@@ -10,24 +10,24 @@ Web API:
   https://{{ .Values.webapi.host }}
 {{- end }}
 {{- else }}
-Ingress is disabled: reach the app via `kubectl port-forward` or your own ingress/gateway pointed
-at the {{ .Values.blazorapp.name }} / {{ .Values.webapi.name }} Services.
+The ingress is disabled.
+Open the application with `kubectl port-forward`, or through an ingress or a gateway to the {{ .Values.blazorapp.name }} and {{ .Values.webapi.name }} Services.
 {{- end }}
 
 {{- if not .Values.mongodb.enabled }}
 
-MongoDB is not managed by this chart (mongodb.enabled=false): make sure webapi.db.connectionString
-(or webapi.db.connectionStringSecretKeyRef) points at a reachable, already-provisioned instance.
+This chart does not manage MongoDB (mongodb.enabled=false).
+webapi.db.connectionString or webapi.db.connectionStringSecretKeyRef must lead to a running instance.
 {{- end }}
 
 Check the rollout:
   kubectl get pods -n {{ .Release.Namespace }} -l app.kubernetes.io/instance={{ .Release.Name }}
 
-Grant the first admin (there is no in-app way to do this, see CONTRIBUTING.md):
-  a one-off Firebase Admin SDK setCustomUserClaims({ role: "admin" }) call against the target user.
+Grant the first admin, which the application cannot do itself (see CONTRIBUTING.md):
+  call setCustomUserClaims({ role: "admin" }) of the Firebase Admin SDK once, for the target user.
 
 {{- if not .Values.security.hardened.enabled }}
 
-Note: security.hardened.enabled is false. Turn it on once validated in this environment to run with
-a read-only root filesystem, all Linux capabilities dropped, and the default seccomp profile.
+Note: security.hardened.enabled is false.
+Once validated in this environment, it runs the containers with a read-only root filesystem, no Linux capability and the default seccomp profile.
 {{- end }}

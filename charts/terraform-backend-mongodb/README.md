@@ -1,6 +1,6 @@
 # Helm chart for Terraform Backend MongoDB
 
-This Helm chart will deploy [Terraform Backend MongoDB](https://github.com/devpro/terraform-backend-mongodb) on a Kubernetes cluster.
+This Helm chart deploys [Terraform Backend MongoDB](https://github.com/devpro/terraform-backend-mongodb) on a Kubernetes cluster.
 
 ## Getting started
 
@@ -25,24 +25,30 @@ helm upgrade --install tfbackend devpro/terraform-backend-mongodb -f values.yaml
 
 ## Database connection
 
-`DatabaseSettings__ConnectionString` is sourced from a Secret via `secretKeyRef` only when you point
-the chart at one yourself; otherwise it's rendered as a plain environment variable. Pick one of the
-three ways below to provide it; they're evaluated in this priority order:
-`webapi.db.connectionStringSecretKeyRef` > `webapi.db.connectionString` > the bundled `mongodb`
-subchart.
+The chart fills `DatabaseSettings__ConnectionString` from one of three sources.
+The first source that is set wins, in this order:
 
-### Option 1: your own MongoDB, connection string in a pre-created Secret (recommended for Production)
+1. `webapi.db.connectionStringSecretKeyRef`: a Secret that already exists.
+2. `webapi.db.connectionString`: a chart value.
+3. `mongodb.enabled`: the bundled MongoDB.
 
-Create the Secret yourself (`kubectl create secret`, External Secrets Operator, Sealed Secrets, or
-your GitOps tool's secret management) with a key holding the full connection string, then point the
-chart at it. The chart neither reads nor creates a Secret of its own in this case: the plaintext
-value never appears in your values files or in Helm's release history:
+The chart does not render when no source is set, or when the bundled MongoDB has no `mongodb.auth.rootPassword`.
+The error message names the missing value.
+
+### Option 1: external MongoDB, connection string in a Secret
+
+This option is recommended for production.
+The chart only refers to the Secret, so the connection string never appears in the values files or in the Helm release history.
+
+Create the Secret with `kubectl`, External Secrets Operator, Sealed Secrets or a GitOps tool:
 
 ```bash
 kubectl create secret generic tfbackend-db \
   --namespace tfbackend \
   --from-literal=connectionString='mongodb+srv://user:pass@cluster.mongodb.net'
 ```
+
+Refer to it in the values:
 
 ```yaml
 webapi:
@@ -53,11 +59,10 @@ webapi:
       key: connectionString
 ```
 
-### Option 2: your own MongoDB, connection string as a chart value
+### Option 2: external MongoDB, connection string in the values
 
-Point `webapi.db.connectionString` at a reachable, already-provisioned instance. The chart renders it
-directly as a plain env var: the plaintext value is visible in your values file, in `helm get
-values`/Helm's release history, and in the Pod spec, so prefer Option 1 for Production credentials:
+The chart renders the connection string as a plain environment variable.
+The password is then readable in the values file, in the Helm release history and in the Pod specification.
 
 ```yaml
 webapi:
@@ -66,11 +71,10 @@ webapi:
     databaseName: "tfbackend"
 ```
 
-### Option 3: bundled MongoDB (auto-wired, good for demos/testing)
+### Option 3: bundled MongoDB
 
-Enable the bundled `mongodb` subchart and set its root password; the chart derives the connection
-string for you and renders it the same way as Option 2 (plain env var). Leave
-`webapi.db.connectionString`/`connectionStringSecretKeyRef` empty:
+This option is for demos and tests only: the database is one Pod with a volume, without any backup.
+The chart builds the connection string from the root password, and renders it as a plain environment variable.
 
 ```yaml
 mongodb:
@@ -79,29 +83,35 @@ mongodb:
     rootPassword: "changeme"
 ```
 
-Not recommended for anything you care about keeping: it's just another Pod with a PVC, not a
-managed/backed-up database.
-
-If none of the three is configured, or `mongodb.enabled=true` is set without `mongodb.auth.rootPassword`,
-the chart fails at render/install time with a clear error instead of deploying a Pod that can't reach
-a database.
-
 ## Authentication hardening
 
-Application version 1.3.0 adds a failed-attempt lockout, a short-lived credential cache and an authentication failure log that carries the caller's address.
-The defaults under `authentication` in [values.yaml](values.yaml) suit most deployments and need no change.
+Application version 1.3.0 adds three protections:
 
-The setting that does need a decision is `network.trustAllProxies`, because the other two depend on it.
+- A lockout after several failed attempts.
+- A short cache of the verified credentials.
+- A log of the authentication failures, with the address of the caller.
 
-Terraform's `http` backend sends a Basic credential on every single request, so the server verifies the same password over and over and every failed guess costs it a BCrypt verify.
-The lockout puts a ceiling on that, and it is scoped to the username and the caller's source address together rather than to the username alone.
-A lockout on the username alone would let anybody on the internet lock the real operator out of the backend.
+The defaults under `authentication` in [values.yaml](values.yaml) suit most deployments.
 
-Behind an ingress, an application that does not trust the proxy sees the proxy's address on every request.
-Every caller then shares one lockout bucket, which turns the protection into the denial of service it was designed to avoid.
-`network.trustAllProxies` therefore defaults to `true`, which is safe where the pod is reachable through the ingress alone.
+### Why a lockout
 
-Where other workloads can reach the service directly and are not trusted, name the ingress instead:
+The `http` backend of Terraform sends the password with every request.
+The server verifies it each time with BCrypt, so every failed guess costs CPU time.
+The lockout limits this cost.
+
+A lockout applies to a username and a source address together.
+With the username alone, anybody on the internet could lock the real operator out.
+
+### Trusted proxies
+
+The lockout and the failure log need the real address of the caller.
+Behind an ingress, the application only reads this address if it trusts the proxy.
+Otherwise all callers share the address of the proxy, and an attacker can lock the real operator out.
+
+`network.trustAllProxies` is therefore `true` by default.
+This is safe when the Pod is reachable through the ingress alone.
+
+When untrusted workloads can reach the Service directly, name the network of the ingress instead:
 
 ```yaml
 network:
@@ -110,9 +120,14 @@ network:
     - 10.42.0.0/16
 ```
 
-`networkPolicy.enabled` is what makes `trustAllProxies: true` safe on a cluster whose CNI enforces NetworkPolicy.
-It admits the ingress controller alone, so no other workload can reach the pod and choose the address its failed attempts are counted against.
-The defaults match the Traefik of k3s and RKE2, and another controller is named by its namespace and pod labels, for example with ingress-nginx:
+### Network policy
+
+`networkPolicy.enabled` only admits the ingress controller, which makes `trustAllProxies: true` safe.
+No other workload can then reach the Pod and forge its source address.
+The CNI of the cluster must enforce NetworkPolicy.
+
+The defaults match the Traefik of k3s and RKE2.
+Another controller needs its namespace and Pod labels, for example with ingress-nginx:
 
 ```yaml
 networkPolicy:
@@ -122,7 +137,11 @@ networkPolicy:
     app.kubernetes.io/name: ingress-nginx
 ```
 
-Rate limiting by source address belongs at the ingress rather than in the application, since the edge rejects a request before any CPU is spent on it and holds one counter across every replica.
+### Rate limiting
+
+The ingress is the right place to limit the requests of a source address.
+It rejects a request before the application spends any CPU time, and it keeps one counter for all replicas.
+
 The annotation depends on the ingress controller, for example with ingress-nginx:
 
 ```yaml
@@ -132,29 +151,35 @@ ingress:
     nginx.ingress.kubernetes.io/limit-rps: "10"
 ```
 
-TLS termination is not optional for this application.
-The password is replayed on every request, so a single plaintext hop exposes the state of every workspace in the tenant.
-Note that `skip_cert_verification` in a Terraform backend block defeats the protection it appears to configure.
+### TLS
 
-HSTS belongs at the ingress too, so that a client never sends the password over plain HTTP after its first visit.
-ingress-nginx adds the header by default to a host with TLS.
-Traefik adds it through a `Middleware` with `headers.stsSeconds: 31536000`, referenced by the `traefik.ingress.kubernetes.io/router.middlewares` annotation.
+TLS is mandatory for this application.
+Every request carries the password, so one plaintext hop exposes the state of every workspace in the tenant.
+The `skip_cert_verification` setting of a Terraform backend block removes this protection.
+
+The ingress must also send the HSTS header, so that a client never uses plain HTTP after its first visit:
+
+- ingress-nginx adds it by default to a host with TLS.
+- Traefik needs a `Middleware` with `headers.stsSeconds: 31536000`, named in the `traefik.ingress.kubernetes.io/router.middlewares` annotation.
 
 ## State history
 
-Application version 1.3.1 computes the history of a state after the write returns, in a background worker, so a large state never slows a `terraform apply`.
+Application version 1.3.1 computes the history of a state in a background worker, after the write returns.
+A large state therefore never slows a `terraform apply`.
+
 The defaults under `history` in [values.yaml](values.yaml) suit most deployments.
-A change whose diff is estimated above `history.maxDiffComparisons` is set aside with an error naming the array, and with `dotnet.openTelemetry.enabled` the error reaches the collector as a span and a counter.
+A change above `history.maxDiffComparisons` is set aside, with an error that names the array.
+With `dotnet.openTelemetry.enabled`, the collector also receives this error, as a span and a counter.
 
 ## Database security
 
-The database holds the Terraform state of every workspace, with every secret it carries, in the clear.
-It is protected as a secret store:
+The database holds the Terraform state of every workspace in clear text, with every secret in it.
+It needs the same protection as a secret store:
 
-- encryption at rest, of the volume or of the MongoDB storage engine
-- a read-only user for each application that reads `tf_state`, and the read-write user for the backend alone
-- network access from the backend and those applications only
-- backups and dumps handled as secrets, with the same access control and retention as the database
+- Encryption at rest, of the volume or of the MongoDB storage engine.
+- A read-only user for each application that reads `tf_state`, and a read-write user for the backend alone.
+- Network access from the backend and these applications only.
+- The same access control and retention for the backups as for the database.
 
 ## Going further
 

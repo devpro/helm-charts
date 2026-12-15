@@ -1,22 +1,20 @@
 # Contributing
 
-## File organization
-
-## Repository Structure
+## Repository structure
 
 `/charts` contains the source of custom Helm charts.
 
 > [!NOTE]
-> [Helm Chart Releaser](https://github.com/helm/chart-releaser) doesn't support multiple chart directories ou multiple levels so all charts must be in `charts` repository.
+> [Helm Chart Releaser](https://github.com/helm/chart-releaser) supports neither several chart directories nor nested levels, so every chart is directly in `/charts`.
 
-`/docs` provides the source of the website, with in particular instructions for:
+`/docs` contains the source of the website, with two main parts:
 
-- Installing popular applications (`/docs/application-guides`)
-- Using custom charts (`/docs/custom-charts`)
+- The guides that install popular applications (`/docs/application-guides`)
+- The documentation of the custom charts (`/docs/custom-charts`)
 
 ## Custom Helm charts
 
-### Check manifest during creation
+### Check the manifest
 
 Lint the chart:
 
@@ -24,7 +22,7 @@ Lint the chart:
 helm lint
 ```
 
-Generate the Kubernetes manifest yaml:
+Generate the Kubernetes manifest:
 
 ```bash
 helm template myapp . -f values.yaml --namespace myns > temp.yaml
@@ -38,7 +36,7 @@ Install the application:
 helm upgrade --install myapp . -f values.yaml --namespace myns --create-namespace
 ```
 
-### Run locally CI checks
+### Run the CI checks locally
 
 <!--
 
@@ -50,8 +48,9 @@ docker run --rm -it --workdir=/data --volume $(pwd):/data quay.io/helmpack/chart
 ```
 
 > [!TIP]
-> Beware if you're on Windows, as some files may be with the EOL CRLF and could be seen as a difference needing a version bump.
-> You can find them with `find charts/ -type f -exec file {} \; | grep CLRF`, update the EOL (change save from VS Code), and also check on the repo with `git show main:charts/nfs-ganesha/.helmignore | od -c`.
+> On Windows, a file with CRLF line endings counts as a difference that needs a version bump.
+> List these files with `find charts/ -type f -exec file {} \; | grep CRLF`, then change their line endings, with VS Code for example.
+> Check the content on `main` with `git show main:charts/nfs-ganesha/.helmignore | od -c`.
 
 -->
 
@@ -74,11 +73,7 @@ The website is built with [VitePress](https://vitepress.dev/) and:
 - plugins: [VitePress Sidebar](https://vitepress-sidebar.cdget.com/)
 - theme: [Catppuccin for VitePress](https://vitepress.catppuccin.com/)
 
-The project was generated using `npx vitepress init`.
-
-Website files are in `docs` folder.
-
-For configuration, look at [docs/.vitepress/config.mts](docs/.vitepress/config.mts).
+Its files are in the `docs` folder, and its configuration is in [docs/.vitepress/config.mts](docs/.vitepress/config.mts).
 
 ### Local review
 
@@ -102,7 +97,7 @@ npm test
 
 ### Markdown tips
 
-- Use Alerts when it makes sense:
+- Alerts
 
 ```md
 > [!NOTE]

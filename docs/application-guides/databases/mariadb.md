@@ -1,10 +1,10 @@
 # MariaDB
 
-Let's see how to run [MariaDB Community Server](https://mariadb.com/products/community-server/) in a Kubernetes cluster.
+This guide shows how to run [MariaDB Community Server](https://mariadb.com/products/community-server/) in a Kubernetes cluster.
 
 ## Configuration
 
-We'll use the [Bitnami chart](https://bitnami.com/stack/mariadb/helm):
+This guide uses the [Bitnami chart](https://bitnami.com/stack/mariadb/helm):
 
 - [values.yaml](https://github.com/bitnami/charts/blob/main/bitnami/mariadb/values.yaml)
 

@@ -1,6 +1,6 @@
 # E Corp Helm charts
 
-Helm chart to deploy E Corps applications on a Kubernetes cluster, with a [front-end](https://github.com/devpro/ecorp-frontend-demo) and a [back-end](https://github.com/devpro/ecorp-backend-demo) application.
+This Helm chart deploys the E Corp applications on a Kubernetes cluster: a [front end](https://github.com/devpro/ecorp-frontend-demo) and a [back end](https://github.com/devpro/ecorp-backend-demo).
 
 ## How to check chart
 
@@ -33,7 +33,7 @@ helm upgrade --install -f values.yaml --create-namespace \
   --set 'ingress.annotations.cert-manager\.io/cluster-issuer=letsencrypt-prod' \
   --namespace ecorp ecorp-demo .
 
-# checks everythings is ok
+# checks everything is ok
 kubectl get all -n ecorp
 kubectl get Secrets,Issuers,ClusterIssuers,Certificates,CertificateRequests,Orders,Challenges -n ecorp
 
@@ -70,7 +70,7 @@ ingress:
 EOF
 ```
 
-Create the cluster:
+Install the chart:
 
 ```bash
 helm upgrade --install ecorp-demo . -f values.yaml -f values_legacy.yaml --namespace ecorp --create-namespace

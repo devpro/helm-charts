@@ -1,12 +1,13 @@
 # Liveship Helm Chart
 
-Helm chart for [Liveship](https://github.com/devpro/liveship), one platform for an organization's infrastructure, security posture, and code.
-It deploys the server and its background worker.
+This Helm chart deploys [Liveship](https://github.com/devpro/liveship), one platform for the infrastructure, the security posture and the code of an organization.
+It runs the server and its background worker.
 `values.yaml` documents every option.
 
 ## Requirements
 
-The `ghcr.io/devpro/liveship` image is private: set `image.tag`, which has no default, and create a pull secret for `imagePullSecrets: [{name: ghcr-pull}]`.
+The `ghcr.io/devpro/liveship` image is private.
+The values must set `image.tag`, which has no default, and name a pull Secret in `imagePullSecrets`, here `ghcr-pull`:
 
 ```bash
 kubectl create secret docker-registry ghcr-pull -n liveship \
@@ -15,14 +16,17 @@ kubectl create secret docker-registry ghcr-pull -n liveship \
 
 ## Database
 
-`database.type` sets `DB_TYPE`, `sqlite` by default.
+`database.type` sets `DB_TYPE`:
 
-- `mongodb`: `MONGODB_URI` from `database.mongodb.uri`, `database.mongodb.existingSecret` or `mongodb.enabled=true` (bundled replica set), and `MONGODB_DB` from `database.mongodb.dbName`.
-  Any number of server and worker replicas.
-- `sqlite`: `SQLITE_PATH` from `database.sqlite.path`, on the `persistence` volume, with one server Pod and the worker beside it.
-  A MongoDB connection set as above is passed as well.
+- `sqlite`, the default, runs one server Pod with the worker beside it.
+  The database is the file `database.sqlite.path` (`SQLITE_PATH`), on the `persistence` volume.
+- `mongodb` runs any number of server and worker replicas.
 
-The chart fails at render time on a combination that cannot work.
+The MongoDB connection (`MONGODB_URI`) comes from `database.mongodb.uri`, `database.mongodb.existingSecret` or the bundled replica set (`mongodb.enabled=true`).
+`database.mongodb.dbName` sets the database name (`MONGODB_DB`).
+With `sqlite`, the application also receives this connection when it is set.
+
+The chart does not render a combination that cannot work.
 
 ## Install
 
@@ -32,9 +36,10 @@ helm upgrade --install liveship devpro/liveship -f values.yaml --namespace lives
 ```
 
 `NEXTAUTH_SECRET` and `ENCRYPTION_KEY` are generated on first install and kept across upgrades.
-Under GitOps (ArgoCD/Flux), set `auth.existingSecret`: offline rendering would rotate them on every sync, and a rotated `ENCRYPTION_KEY` makes stored credentials undecryptable.
+With a GitOps tool (Argo CD, Flux), `auth.existingSecret` must be set, because the offline rendering generates new values on every sync.
+A new `ENCRYPTION_KEY` makes the stored credentials unreadable.
 
-The install notes give the `seed-admin` command creating the first admin, and the SQLite backup commands.
+The install notes give the `seed-admin` command, which creates the first admin, and the SQLite backup commands.
 
 ## Uninstall
 
@@ -43,4 +48,5 @@ helm uninstall liveship -n liveship
 kubectl delete namespace liveship
 ```
 
-The `<release>-auth` Secret holds the only `ENCRYPTION_KEY` that decrypts stored credentials: back it up first if the database outlives the release.
+The `<release>-auth` Secret holds the only `ENCRYPTION_KEY` that decrypts the stored credentials.
+It needs a backup before the uninstall when the database is kept.

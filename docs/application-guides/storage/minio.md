@@ -1,10 +1,10 @@
 # MinIO
 
-Let's see how to run [MinIO](https://min.io/) ([code](https://github.com/minio/minio)) in a Kubernetes cluster.
+This guide shows how to run [MinIO](https://min.io/) ([code](https://github.com/minio/minio)) in a Kubernetes cluster.
 
 ## Repository
 
-We'll use the [the official Helm chart](https://github.com/minio/minio/tree/master/helm/minio):
+This guide uses the [official Helm chart](https://github.com/minio/minio/tree/master/helm/minio):
 
 ```bash
 helm repo add minio https://charts.min.io/

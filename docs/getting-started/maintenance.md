@@ -1,8 +1,8 @@
 # Maintenance
 
-## Keep up-to-date with Kubernetes APIs updates
+## Follow the updates of the Kubernetes APIs
 
-Install and use [Helm mapkubeapis Plugin](https://github.com/helm/helm-mapkubeapis):
+Install and run the [mapkubeapis plugin of Helm](https://github.com/helm/helm-mapkubeapis):
 
 ```bash
 helm plugin install https://github.com/helm/helm-mapkubeapis

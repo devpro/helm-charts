@@ -1,13 +1,14 @@
 # Cluster API Templates
 
-Let's see how to simplify the use of [Cluster API (CAPI)](https://cluster-api.sigs.k8s.io/) to manage your Kubernetes clusters.
+This guide shows how to manage Kubernetes clusters with [Cluster API (CAPI)](https://cluster-api.sigs.k8s.io/).
 
 > [!NOTE]
-> Cluster API is a Kubernetes sub-project focused on providing declarative APIs and tooling to simplify provisioning, upgrading, and operating multiple Kubernetes clusters.
+> Cluster API is a Kubernetes sub-project.
+> It provides declarative APIs and tools to create, upgrade and operate several Kubernetes clusters.
 
 ## Repository
 
-Make sure to have the **devpro** Helm repository:
+Add the **devpro** Helm repository:
 
 ```bash
 helm repo add devpro https://devpro.github.io/helm-charts
@@ -16,7 +17,7 @@ helm repo update
 
 ## Usage
 
-### Create GKE (Google Cloud Kubernetes Engine) cluster
+### Create a GKE (Google Kubernetes Engine) cluster
 
 Initialize CAPI:
 
@@ -48,14 +49,14 @@ Create the cluster:
 helm upgrade --install capi-gke-demo devpro/capi-templates -f values_gke.yaml --namespace demo --create-namespace
 ```
 
-Look at the cluster provisioning:
+Watch the creation of the cluster:
 
 ```bash
 kubectl get cluster -n demo
 clusterctl describe cluster gke-capi-bthomas-demo -n demo
 ```
 
-Delete resources:
+Delete the resources:
 
 ```bash
 helm delete capi-gke-demo -n demo

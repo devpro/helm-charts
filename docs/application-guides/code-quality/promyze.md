@@ -1,8 +1,8 @@
 # Promyze
 
-Let's see how to run [Promyze](https://www.promyze.com/) in a Kubernetes cluster.
+This guide shows how to run [Promyze](https://www.promyze.com/) in a Kubernetes cluster.
 
-We'll use the [official Helm chart](https://promyze.github.io/helm-charts/) ([code](https://github.com/promyze/helm-charts), [docs](https://docs.promyze.com/on-premise-version/install-the-self-hosted-version)).
+This guide uses the [official Helm chart](https://promyze.github.io/helm-charts/) ([code](https://github.com/promyze/helm-charts), [docs](https://docs.promyze.com/on-premise-version/install-the-self-hosted-version)).
 
 ## Configuration
 
@@ -10,7 +10,7 @@ Create the `values.yaml` file to override [default parameters](https://github.co
 
 ## Deployment
 
-Add Helm chart repository:
+Add the Helm chart repository:
 
 ```bash
 helm repo add promyze https://promyze.github.io/helm-charts
@@ -23,7 +23,7 @@ Install the application:
 helm upgrade --install promyze promyze/promyze -f values.yaml --namespace promyze --create-namespace
 ```
 
-Uninstall and clean the cluster:
+Uninstall the application and delete its namespace:
 
 ```bash
 helm uninstall promyze -n promyze

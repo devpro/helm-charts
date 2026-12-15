@@ -1,19 +1,19 @@
 # Rancher Cluster Templates
 
-Let's see how to automate [Rancher Cluster Templates](https://ranchermanager.docs.rancher.com/how-to-guides/new-user-guides/manage-clusters/manage-cluster-templates) to ease cluster management with Rancher.
+This guide shows how to create clusters with [Rancher Cluster Templates](https://ranchermanager.docs.rancher.com/how-to-guides/new-user-guides/manage-clusters/manage-cluster-templates).
 
 ## Infrastructure providers
 
 > [!IMPORTANT]
-> Node driver must be enabled in Rancher prior to Helm chart installation.
+> The node driver must be enabled in Rancher before the chart is installed.
 
 Provider                         | Template              | Node Driver
 ---------------------------------|-----------------------|----------------
 **Amazon Web Services (AWS)**    | `amazonec2config`     | `Amazon EC2`
 **Azure**                        | `azureconfig`         | `Azure`
 **CloudScale**                   | `cloudscaleconfig`    | `Cloudscale`
-**Digitial Ocean**               | `digitaloceanconfig`  | `DigitalOcean`
-**Exoscale**                     | `digitaloceanconfig`  | `Exoscale`
+**Digital Ocean**                | `digitaloceanconfig`  | `DigitalOcean`
+**Exoscale**                     | `exoscaleconfig`      | `Exoscale`
 **Equinix Metal (prev. Packet)** | `packetconfig`        | `Equinix Metal`
 **Harvester**                    | `harvesterconfig`     | `Harvester`
 **Linode**                       | `linodeconfig`        | `Linode`
@@ -24,7 +24,7 @@ Provider                         | Template              | Node Driver
 
 ## Repository
 
-Make sure to have the **devpro** Helm repository:
+Add the **devpro** Helm repository:
 
 ```bash
 helm repo add devpro https://devpro.github.io/helm-charts
@@ -57,7 +57,7 @@ sed -i "s/CLOUD_CREDENTIAL_SECRET/<secret_name>/g" values_mine.yaml
 ## Deployment
 
 > [!IMPORTANT]
-> Make sure you are connected to the Kubernetes cluster hosting Rancher (called `local` by default in Rancher).
+> The chart must be installed on the Kubernetes cluster that hosts Rancher, named `local` by default in Rancher.
 
 Install the application:
 
@@ -67,13 +67,13 @@ helm upgrade --install mycluster devpro/rancher-cluster-templates -f values.yaml
 
 ## Troubleshooting
 
-Start by looking at the machine-provision job (in `fleet-default` namespace).
+The logs of the `machine-provision` job, in the `fleet-default` namespace, are the first place to look.
 
-If there are remaining Kubernetes resources even after helm uninstall, force delete the machine.
+When Kubernetes resources remain after `helm uninstall`, force the deletion of the machine.
 
 ## Automation (GitOps)
 
-### Fleet example for creating RKE2 cluster in Azure
+### Create an RKE2 cluster in Azure with Fleet
 
 ::: code-group
 

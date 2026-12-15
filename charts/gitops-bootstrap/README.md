@@ -1,4 +1,4 @@
 # GitOps Bootstrap
 
-This Helm chart will install the Kubernetes objects to bootstrap GitOps in an infrastructure.
-Originally created to bypass issues with Kubernetes Terraform provider with manifests at init.
+This Helm chart installs the Kubernetes objects that bootstrap GitOps in an infrastructure.
+It works around the Kubernetes provider of Terraform, which has issues with manifests during the initialization.

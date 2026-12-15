@@ -1,10 +1,10 @@
 # Sales Portal
 
-Let's see how to deploy [Sales Portal](https://github.com/devpro/sales-portal) on a Kubernetes cluster.
+This guide shows how to deploy [Sales Portal](https://github.com/devpro/sales-portal) on a Kubernetes cluster.
 
 ## Repository
 
-Make sure to have the **devpro** Helm repository:
+Add the **devpro** Helm repository:
 
 ```bash
 helm repo add devpro https://devpro.github.io/helm-charts
@@ -13,7 +13,7 @@ helm repo update
 
 ## Configuration
 
-Create the `values.yaml` file to override [default parameters](https://github.com/devpro/helm-charts/blob/main/charts/sales-portal/values.yaml).
+Create the `values.yaml` file to override [default parameters](https://github.com/devpro/helm-charts/blob/main/charts/devpro-salesportal/values.yaml).
 
 ::: code-group
 
@@ -61,9 +61,9 @@ helm upgrade --install sales-portal devpro/sales-portal -f values.yaml -namespac
 
 ## Optional checks
 
-If enabled, open the Swagger page from the browser (`<url>/swagger`).
+Open the Swagger page in a browser, when it is enabled (`<url>/swagger`).
 
-Forward MongoDB port for local access:
+Forward the MongoDB port for local access:
 
 ```bash
 kubectl port-forward service/sales-portal-mongodb 27017:27017 -n sales-portal

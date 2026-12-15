@@ -1,10 +1,10 @@
 # Redis
 
-Let's see how to run [Redis](https://redis.io/) ([code](https://github.com/redis/redis)) in a Kubernetes cluster.
+This guide shows how to run [Redis](https://redis.io/) ([code](https://github.com/redis/redis)) in a Kubernetes cluster.
 
 ## Configuration
 
-We'll use the [Bitnami's Helm chart](https://bitnami.com/stack/redis/helm) ([code](https://github.com/bitnami/charts/blob/main/bitnami/redis/README.md)):
+This guide uses the [Bitnami Helm chart](https://bitnami.com/stack/redis/helm) ([code](https://github.com/bitnami/charts/blob/main/bitnami/redis/README.md)):
 
 - [values.yaml](https://github.com/bitnami/charts/blob/main/bitnami/redis/values.yaml)
 

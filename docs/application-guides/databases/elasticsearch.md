@@ -1,10 +1,10 @@
 # Elasticsearch
 
-Let's see how to run [Elasticsearch](https://www.elastic.co/elasticsearch/) ([docs](https://www.elastic.co/guide/index.html), [code](https://github.com/elastic/elasticsearch)) in a Kubernetes cluster.
+This guide shows how to run [Elasticsearch](https://www.elastic.co/elasticsearch/) ([docs](https://www.elastic.co/guide/index.html), [code](https://github.com/elastic/elasticsearch)) in a Kubernetes cluster.
 
 ## Configuration
 
-We'll use the [official Helm chart](https://artifacthub.io/packages/helm/elastic/elasticsearch) ([code](https://github.com/reportportal/kubernetes)):
+This guide uses the [official Helm chart](https://artifacthub.io/packages/helm/elastic/elasticsearch) ([code](https://github.com/elastic/helm-charts/tree/main/elasticsearch)):
 
 - [values.yaml](https://github.com/elastic/helm-charts/blob/main/elasticsearch/values.yaml)
 

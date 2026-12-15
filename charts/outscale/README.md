@@ -1,18 +1,18 @@
 # Helm chart for Outscale Cloud
 
-This Helm chart will install Outscale Cloud CCM and CSI on a Kubernetes cluster.
+This Helm chart installs Outscale Cloud CCM and CSI on a Kubernetes cluster.
 It is based on Outscale Helm charts ([CCM](https://github.com/outscale/cloud-provider-osc/blob/OSC-MIGRATION/docs/helm.md), [CSI](https://github.com/outscale/osc-bsu-csi-driver/tree/master/osc-bsu-csi-driver)).
 
-💡 Kubernetes objects will be installed in `kube-system` namespace
+💡 The Kubernetes objects are installed in the `kube-system` namespace.
 
 ## How to use
 
-- Create a Kubernetes secret called `osc-secret`
+- Create a Kubernetes Secret named `osc-secret`
 
-- With Helm CLI (see [README](../../README.md#from-helm-cli) for requirements)
+- Install the chart with the Helm CLI (see the [requirements](../../README.md#from-helm-cli))
 
 ```bash
-# install with default parameters
+# installs with default parameters
 helm upgrade --install outscale devpro/outscale --create-namespace \
   --namespace kube-system
 

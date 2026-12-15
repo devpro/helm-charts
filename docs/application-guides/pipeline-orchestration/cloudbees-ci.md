@@ -1,10 +1,10 @@
 # CloudBees CI
 
-Let's see how to run [CloudBees CI](https://docs.cloudbees.com/docs/cloudbees-ci/latest/) ([GitHub](https://github.com/cloudbees)) in a Kubernetes cluster.
+This guide shows how to run [CloudBees CI](https://docs.cloudbees.com/docs/cloudbees-ci/latest/) ([GitHub](https://github.com/cloudbees)) in a Kubernetes cluster.
 
 ## Configuration
 
-We'll use the [official Helm chart](https://docs.cloudbees.com/docs/cloudbees-ci/latest/kubernetes-install-guide/installing-kubernetes-using-helm):
+This guide uses the [official Helm chart](https://docs.cloudbees.com/docs/cloudbees-ci/latest/kubernetes-install-guide/installing-kubernetes-using-helm):
 
 - [values.yaml](https://artifacthub.io/packages/helm/cloudbees/cloudbees-core/#values)
 

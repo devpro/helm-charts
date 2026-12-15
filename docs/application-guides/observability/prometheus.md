@@ -1,10 +1,10 @@
 # Prometheus
 
-Let's see how to run [Prometheus](https://prometheus.io/) ([code](https://github.com/prometheus/prometheus)) in a Kubernetes cluster.
+This guide shows how to run [Prometheus](https://prometheus.io/) ([code](https://github.com/prometheus/prometheus)) in a Kubernetes cluster.
 
 ## Configuration
 
-We'll use the [community Helm chart](https://prometheus-community.github.io/helm-charts/) ([code](https://github.com/prometheus-community/helm-charts/blob/main/charts/prometheus/README.md)):
+This guide uses the [community Helm chart](https://prometheus-community.github.io/helm-charts/) ([code](https://github.com/prometheus-community/helm-charts/blob/main/charts/prometheus/README.md)):
 
 - [values.yaml](https://github.com/prometheus-community/helm-charts/blob/main/charts/prometheus/values.yaml)
 
@@ -42,4 +42,4 @@ Forward the service port for local access:
 kubectl port-forward service/prometheus-server 9090:80 -n prometheus
 ```
 
-Open in a browser [localhost:9090](http://localhost:9090/){target="_top"}
+Open [localhost:9090](http://localhost:9090/){target="_top"} in a browser.

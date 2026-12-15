@@ -2,7 +2,7 @@
 
 ## Update chart dependencies
 
-Add Bitnami Helm repository:
+Add the Bitnami Helm repository:
 
 ```bash
 helm repo add bitnami https://charts.bitnami.com/bitnami
@@ -15,7 +15,7 @@ Look for existing versions:
 helm search repo -l mongodb --versions
 ```
 
-Manually edit `Chart.yaml` with the version.
+Set the new version in `Chart.yaml`.
 
 Update `Chart.lock`:
 
@@ -31,7 +31,7 @@ helm template todoblazor . -f values.yaml -f values.mine.yaml --namespace demo -
 
 ## Validate on a test cluster
 
-Create the secret with the connection string:
+Create the Secret with the connection string:
 
 ```bash
 kubectl create ns demo
@@ -69,7 +69,7 @@ Install or update the application:
 helm upgrade --install todoblazor . -f values.yaml -f values.mine.yaml --namespace demo
 ```
 
-Check everything is ok in the namespace:
+Check the result in the namespace:
 
 ```bash
 kubectl get pod,svc,deploy,rs,ingress,secret,pvc -n demo
@@ -81,21 +81,21 @@ Open the web application in a browser:
 echo https://todoblazor.console.$SANDBOX_ID.instruqt.io
 ```
 
-If needed, debug with:
+To debug:
 
-- Forward MongoDB port to view the database from Compass (with connection string "mongodb://root:admin@localhost:27017/todolist?authSource=admin")
+- Forward the MongoDB port to view the database from Compass (with connection string "mongodb://root:admin@localhost:27017/todolist?authSource=admin")
 
   ```bash
   kubectl port-forward svc/todoblazor-mongodb -n demo 27017:27017
   ```
 
-- Have a shell in a MongoDB container
+- Open a shell in the MongoDB container
 
   ```bash
   kubectl exec -it deploy/todoblazor-mongodb -n demo -- bash
   ```
 
-At the end, clean everything:
+Clean up at the end:
 
 ```bash
 helm delete todoblazor -n demo

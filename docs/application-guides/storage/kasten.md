@@ -1,12 +1,12 @@
 # Veeam Kasten
 
-Let's see how to run [Veeam Kasten](https://www.veeam.com/products/cloud/kubernetes-data-protection.html) ([docs](https://docs.kasten.io/latest/index.html)) in a Kubernetes cluster.
+This guide shows how to run [Veeam Kasten](https://www.veeam.com/products/cloud/kubernetes-data-protection.html) ([docs](https://docs.kasten.io/latest/index.html)) in a Kubernetes cluster.
 
-⚠ Kasten K10 is not open source and is free for up to 5 nodes
+⚠ Kasten K10 is not open source, and is free for up to 5 nodes.
 
 ## Configuration
 
-We'll use the [official Helm chart](https://docs.kasten.io/latest/install/other/other/):
+This guide uses the [official Helm chart](https://docs.kasten.io/latest/install/other/other/):
 
 ```yaml
 # https://docs.kasten.io/latest/access/dashboard.html
@@ -33,7 +33,7 @@ prometheus:
     prefixURL: "/<custom-path>/prometheus/"
 route:
   enabled: true
-  host: <A FQDN of your choice with proper DNS entry>
+  host: <FQDN with a DNS entry>
   path: "/<custom-path>"
   tls:
     enabled: true

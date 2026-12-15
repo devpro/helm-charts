@@ -1,13 +1,13 @@
 # OpenTelemetry Collector
 
-Let's see how to run [OpenTelemetry Collector](https://opentelemetry.io/docs/collector/) in a Kubernetes cluster.
+This guide shows how to run [OpenTelemetry Collector](https://opentelemetry.io/docs/collector/) in a Kubernetes cluster.
 
 > [!NOTE]
-> [OpenTelemetry Collector Contrib](https://github.com/open-telemetry/opentelemetry-collector-contrib) will be installed by default
+> [OpenTelemetry Collector Contrib](https://github.com/open-telemetry/opentelemetry-collector-contrib) is installed by default.
 
 ## Repository
 
-We'll use the [official Helm chart](https://github.com/open-telemetry/opentelemetry-helm-charts):
+This guide uses the [official Helm chart](https://github.com/open-telemetry/opentelemetry-helm-charts):
 
 ```bash
 helm repo add open-telemetry https://open-telemetry.github.io/opentelemetry-helm-charts
@@ -75,7 +75,7 @@ Install the application:
 helm upgrade --install otel-collector open-telemetry/opentelemetry-collector -f values.yaml --namespace otel-collector --create-namespace
 ```
 
-Watch objects being created:
+Watch the creation of the objects:
 
 ```bash
 kubectl get pod -n opentelemetry-collector --watch
@@ -83,7 +83,7 @@ kubectl get pod -n opentelemetry-collector --watch
 
 ## Optional check
 
-Forwards port for local access:
+Forward the port for local access:
 
 ```bash
 kubectl port-forward daemonsets/opentelemetry-collector-agent 4317:4317 -n opentelemetry-collector

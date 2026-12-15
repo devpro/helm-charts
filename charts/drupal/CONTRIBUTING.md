@@ -36,7 +36,7 @@ Wait for all pods to be ready:
 kubectl get pod,rs,deploy,svc,ingress,certificate,pvc,pv -n drupal
 ```
 
-Check init container logs:
+Check the logs of the init container:
 
 ```bash
 kubectl logs -n drupal -l app=drupal -c init-sites
@@ -48,7 +48,7 @@ Open the web application in a browser:
 echo https://drupal.server.$SANDBOX_ID.instruqt.io
 ```
 
-Cleanup:
+Clean up:
 
 ```bash
 helm uninstall drupal -n drupal

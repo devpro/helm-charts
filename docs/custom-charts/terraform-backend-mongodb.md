@@ -1,10 +1,10 @@
 # Terraform Backend MongoDB
 
-Let's see how to deploy [Terraform Backend MongoDB](https://github.com/devpro/terraform-backend-mongodb) on a Kubernetes cluster.
+This guide shows how to deploy [Terraform Backend MongoDB](https://github.com/devpro/terraform-backend-mongodb) on a Kubernetes cluster.
 
 ## Repository
 
-Make sure to have the **devpro** Helm repository:
+Add the **devpro** Helm repository:
 
 ```bash
 helm repo add devpro https://devpro.github.io/helm-charts
@@ -66,9 +66,9 @@ helm upgrade --install tfbackend devpro/terraform-backend-mongodb -f values.yaml
 
 ## Optional checks
 
-If enabled, open the Scalar page from the browser (`<url>/scalar`).
+Open the Scalar page in a browser, when it is enabled (`<url>/scalar`).
 
-Forward MongoDB port for local access:
+Forward the MongoDB port for local access:
 
 ```bash
 kubectl port-forward service/tfbackend-mongodb 27017:27017 -n tfbackend

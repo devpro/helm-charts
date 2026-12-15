@@ -1,10 +1,10 @@
 # s3gw
 
-Let's see how to run [s3gw.io](https://s3gw.tech/) ([docs](https://docs.s3gw.tech/), [code](https://github.com/s3gw-tech/s3gw)) in a Kubernetes cluster.
+This guide shows how to run [s3gw.io](https://s3gw.tech/) ([docs](https://docs.s3gw.tech/), [code](https://github.com/s3gw-tech/s3gw)) in a Kubernetes cluster.
 
 ## Configuration
 
-We'll use the [official Helm chart](https://docs.s3gw.tech/helm-charts) ([code](https://github.com/s3gw-tech/s3gw-charts):
+This guide uses the [official Helm chart](https://docs.s3gw.tech/helm-charts) ([code](https://github.com/s3gw-tech/s3gw-charts)):
 
 - [values.yaml](https://github.com/s3gw-tech/s3gw-charts/blob/main/charts/s3gw/values.yaml)
 
@@ -28,7 +28,7 @@ kubectl delete ns s3gw-system
 
 ## Examples
 
-### cert-manager, Traefic & Longhorn
+### cert-manager, Traefik & Longhorn
 
 ```bash
 # retrieves public IP

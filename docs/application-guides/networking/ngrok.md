@@ -1,14 +1,14 @@
 # ngrok
 
-Let's see how to run [ngrok](https://ngrok.com/) in a Kubernetes cluster with the [ngrok Kubernetes Operator](https://ngrok.com/docs/k8s).
+This guide shows how to run [ngrok](https://ngrok.com/) in a Kubernetes cluster with the [ngrok Kubernetes Operator](https://ngrok.com/docs/k8s).
 
 ## Introduction
 
-ngrok Kubernetes Operator was announced in June of 2023, read the [blog post](https://ngrok.com/blog-post/ngrok-k8s) to know more about it.
+The [blog post](https://ngrok.com/blog-post/ngrok-k8s) of June 2023 introduces the ngrok Kubernetes Operator.
 
 ## Authentication
 
-Log in [dashboard.ngrok.com](https://dashboard.ngrok.com/) and retrieve the information:
+Log in to [dashboard.ngrok.com](https://dashboard.ngrok.com/) and copy these two values:
 
 Key       | Dashboard page
 ----------|-------------------------------------------------------------------------
@@ -21,7 +21,7 @@ Go to [dashboard.ngrok.com/domains](https://dashboard.ngrok.com/domains) and cli
 
 ## Repository
 
-We'll use the [official Helm chart](https://github.com/ngrok/ngrok-operator/tree/main/helm/ngrok-operator):
+This guide uses the [official Helm chart](https://github.com/ngrok/ngrok-operator/tree/main/helm/ngrok-operator):
 
 ```bash
 helm repo add ngrok https://charts.ngrok.com
@@ -69,16 +69,16 @@ Install the application:
 helm upgrade --install ngrok-operator ngrok/ngrok-operator -f values.yaml --namespace ngrok --create-namespace
 ```
 
-Watch objects being created:
+Watch the creation of the objects:
 
 ```bash
 kubectl get pod -n ngrok
 ```
 
 > [!TIP]
-> A new ingress class has been created with the default name `ngrok`
+> The chart creates an ingress class, named `ngrok` by default.
 
-## Usecases
+## Use cases
 
 - [Ingress](https://ngrok.com/docs/getting-started/kubernetes/ingress)
 - [Gateway API](https://ngrok.com/docs/getting-started/kubernetes/gateway-api)

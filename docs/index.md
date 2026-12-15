@@ -19,14 +19,14 @@ hero:
 
 features:
   - title: GitOps Ready
-    details: Streamline deployments with declarative, version-controlled workflows, enabling automated and repeatable Kubernetes setups.
+    details: Deploy with declarative and versioned files, for automated and repeatable Kubernetes setups.
     icon: 🚀
     # link: https://github.com/catppuccin/catppuccin
     # linkText: View on GitHub
   - title: Open Source Power
-    details: Leverage community-driven tools, with transparent, customizable charts for collaboration and trust.
+    details: Use community tools, with transparent charts that are easy to customize.
     icon: ⚡️
   - title: Cloud Native Excellence
-    details: Run scalable, resilient Kubernetes workload, designed for portability and automation across any environment.
+    details: Run scalable and resilient Kubernetes workloads in any environment.
     icon: ⭐
 ---

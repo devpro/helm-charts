@@ -1,10 +1,11 @@
 # Grafana stack
 
-Let's see how to run [Grafana stack](https://grafana.com/about/grafana-stack/) ([GitHub](https://github.com/grafana)) in a Kubernetes cluster, from a custom chart based on the [community repository](https://github.com/grafana/helm-charts).
+This guide shows how to run [Grafana stack](https://grafana.com/about/grafana-stack/) ([GitHub](https://github.com/grafana)) in a Kubernetes cluster.
+It uses a custom chart, based on the [community repository](https://github.com/grafana/helm-charts).
 
 ## Repository
 
-Make sure to have the **devpro** Helm repository:
+Add the **devpro** Helm repository:
 
 ```bash
 helm repo add devpro https://devpro.github.io/helm-charts
@@ -44,7 +45,7 @@ Install the application:
 helm upgrade --install grafana-stack devpro/grafana-stack  -f values.yaml --namespace grafana --create-namespace
 ```
 
-Watch objects being created:
+Watch the creation of the objects:
 
 ```bash
 kubectl get pod -n grafana

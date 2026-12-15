@@ -8,7 +8,7 @@ order: 1
 
 ### kubectl
 
-[kubectl](https://kubernetes.io/docs/tasks/tools/#kubectl), Kubernetes command-line tool, must be installed.
+[kubectl](https://kubernetes.io/docs/tasks/tools/#kubectl), the Kubernetes command-line tool, must be installed.
 
 ::: code-group
 
@@ -22,7 +22,7 @@ sudo install -o root -g root -m 0755 kubectl /usr/local/bin/kubectl
 
 ### Helm
 
-[Helm](https://helm.sh/), Kubernetes package manager, must be installed.
+[Helm](https://helm.sh/), the Kubernetes package manager, must be installed.
 
 ::: code-group
 
@@ -38,4 +38,4 @@ chmod 700 get_helm.sh
 
 ### Helm Charts
 
-Helm Charts help define, install, and upgrade even the most complex Kubernetes application.
+Helm charts define, install and upgrade Kubernetes applications, even the most complex ones.

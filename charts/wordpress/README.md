@@ -1,6 +1,6 @@
 # WordPress
 
-This Helm chart will install [WordPress packaged by Bitnami](https://bitnami.com/stack/wordpress/helm) ([GitHub](https://github.com/bitnami/charts/tree/main/bitnami/wordpress),
+This Helm chart installs [WordPress packaged by Bitnami](https://bitnami.com/stack/wordpress/helm) ([GitHub](https://github.com/bitnami/charts/tree/main/bitnami/wordpress),
 [Artifact Hub](https://artifacthub.io/packages/helm/bitnami/wordpress)).
 
 ## How to update the chart
@@ -15,7 +15,7 @@ helm repo update
 # lists available charts
 helm search repo wordpress
 
-# updates Chart.yaml with the lastest version available
+# manual: update Chart.yaml with the latest version available
 ```
 
 ## How to deploy manually
@@ -28,7 +28,7 @@ helm dependency update
 helm template -f values.yaml \
   --namespace sample-apps . > temp.yaml
 
-# get ingress controller public IP
+# gets ingress controller public IP
 NGINX_PUBLIC_IP=`kubectl get service -n ingress-nginx ingress-nginx-controller --output jsonpath='{.status.loadBalancer.ingress[0].ip}'`
 
 # applies the manifest (add "--debug > output.yaml" in case of issue)
@@ -39,18 +39,18 @@ helm upgrade --install -f values.yaml --create-namespace \
 --set ingress.hostname=wordpress.${NGINX_PUBLIC_IP}.sslip.io \
 --namespace sample-apps wordpress .
 
-# looks
+# checks the result
 kubectl get all -n sample-apps
 
 # if needed, deletes the chart
 helm uninstall wordpress -n sample-apps
 
-# open https://wordpress.${NGINX_PUBLIC_IP}.sslip.io/ and https://wordpress.${NGINX_PUBLIC_IP}.sslip.io/wp-login.php
+# manual: open https://wordpress.${NGINX_PUBLIC_IP}.sslip.io/ and https://wordpress.${NGINX_PUBLIC_IP}.sslip.io/wp-login.php
 ```
 
 ## How to get examples
 
-* Use-case: Ingress (NGINX class with self-signed certificate) + WordPress password as secret + Azure storage class
+- Use-case: Ingress (NGINX class with self-signed certificate) + WordPress password as secret + Azure storage class
 
 ```yaml
 secrets:
@@ -78,13 +78,14 @@ wordpress:
 
 ### MariaDB failing to start
 
-* Check storage class compatibility
+- Check the compatibility of the storage class
 
 ### Empty website & incomplete template
 
-* View pod logs
-* Increase livenessProbe initialDelaySeconds as WordPress installation may take several minutes (see [Issue #9563](https://github.com/bitnami/charts/issues/9563))
+- Read the logs of the Pod
+- Increase `initialDelaySeconds` in `livenessProbe`, because the installation of WordPress can take several minutes (see [Issue #9563](https://github.com/bitnami/charts/issues/9563))
 
 ### Error 503
 
-* Make sure Kubernetes `wordpress` service exists (may also be linked to long installation time and disabled probes)
+- Check that the `wordpress` Service exists
+- Wait for the end of the installation when the probes are disabled

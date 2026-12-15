@@ -1,10 +1,10 @@
 # Concourse
 
-Let's see how to run [Concourse](https://concourse-ci.org/) ([docs](https://concourse-ci.org/docs.html)) in a Kubernetes cluster.
+This guide shows how to run [Concourse](https://concourse-ci.org/) ([docs](https://concourse-ci.org/docs.html)) in a Kubernetes cluster.
 
 ## CLI
 
-We'll need Concourse CLI (`fly`) to interact with Concourse server:
+The Concourse CLI (`fly`) is needed to interact with the Concourse server:
 
 ```bash
 # gets the binary archive from https://github.com/concourse/concourse/releases (update the version)
@@ -16,7 +16,7 @@ fly --version
 
 ## Configuration
 
-We'll use the [official Helm chart](https://github.com/concourse/concourse-chart):
+This guide uses the [official Helm chart](https://github.com/concourse/concourse-chart):
 
 - [values.yaml](https://github.com/concourse/concourse-chart/blob/master/values.yaml)
 

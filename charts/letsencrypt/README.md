@@ -1,9 +1,9 @@
 # Helm chart for Let's Encrypt certificate issuers
 
-This Helm chart will install certificate issuers using [Let's Encrpyt](https://letsencrypt.org/) ([docs](https://letsencrypt.org/docs/)).
+This Helm chart installs certificate issuers for [Let's Encrypt](https://letsencrypt.org/) ([docs](https://letsencrypt.org/docs/)).
 
-💡 The certificates require `cert-manager` to be installed on the Kubernetes cluster.
-Let's Encrypt certificates can't be added to a `cert-manager` chart as they require `cert-manager-webhook` to be working, it needs to be done in a second step.
+💡 `cert-manager` must already be installed on the Kubernetes cluster.
+The issuers cannot be part of the `cert-manager` chart, because they need a running `cert-manager-webhook`.
 
 ## Usage
 
@@ -14,7 +14,7 @@ helm repo update
 
 # installs the chart with default parameters
 helm upgrade --install letsencrypt devpro/letsencrypt --namespace cert-manager \
-  --set registration.emailAddress=mypersonal@email.address
+  --set registration.emailAddress=mypersonal@email.address \
   --set ingress.className=traefik
 
 # checks installation is ok
