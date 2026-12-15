@@ -1,9 +1,7 @@
 {{/*
-Recommended Kubernetes labels (https://helm.sh/docs/chart_best_practices/labels/), added on top of
-the app-specific `app` / `app.kubernetes.io/name` labels every template already sets directly.
-These are informational only - never add them to a Deployment's spec.selector.matchLabels, which
-is immutable and would break `helm upgrade` for existing releases.
-Call with a dict: (dict "app" . "root" $) where "." is the current webapi values entry.
+adds the recommended Kubernetes labels (https://helm.sh/docs/chart_best_practices/labels/) to the `app` and `app.kubernetes.io/name` labels of every template.
+They must never go into the spec.selector.matchLabels of a Deployment, which is immutable, so `helm upgrade` would fail on existing releases.
+It takes a dict: (dict "app" . "root" $), where "." is the current webapi entry.
 */}}
 {{- define "terraform-backend-mongodb.commonLabels" -}}
 helm.sh/chart: {{ printf "%s-%s" .root.Chart.Name .root.Chart.Version | replace "+" "_" | trunc 63 | trimSuffix "-" }}
@@ -17,11 +15,9 @@ app.kubernetes.io/component: {{ .app.role }}
 {{- end -}}
 
 {{/*
-Fully-qualified resource name for an application entry (webapi). Prefixes the app's own `.name`
-(e.g. "tfbackend") with the release name, unless `.name` already contains it - so two releases in the
-same namespace that both leave `.name` at its default don't collide on Deployment/Service/Ingress/
-ServiceAccount names (or on their selector labels, which use the same value).
-Call with a dict: (dict "app" . "root" $) where "." is the current webapi values entry.
+prefixes the `.name` of the application entry with the release name, unless `.name` already contains it,
+so that two releases in one namespace with the default `.name` do not collide on resource names, nor on selector labels, which use the same value.
+It takes a dict: (dict "app" . "root" $), where "." is the current webapi entry.
 */}}
 {{- define "terraform-backend-mongodb.fullname" -}}
 {{- if contains .app.name .root.Release.Name -}}
@@ -32,10 +28,9 @@ Call with a dict: (dict "app" . "root" $) where "." is the current webapi values
 {{- end -}}
 
 {{/*
-MongoDB connection string.
-webapi.db.connectionString wins; otherwise, if the bundled mongodb subchart is enabled, derived from
-its standalone Service name and mongodb.auth.rootPassword.
-Only called from deployment.yaml when webapi.db.connectionStringSecretKeyRef is not set.
+returns webapi.db.connectionString, else the address of the bundled mongodb subchart,
+built from its standalone Service name and mongodb.auth.rootPassword.
+deployment.yaml calls it only when webapi.db.connectionStringSecretKeyRef is not set.
 */}}
 {{- define "terraform-backend-mongodb.mongoConnectionString" -}}
 {{- if .Values.webapi.db.connectionString -}}
@@ -46,8 +41,9 @@ Only called from deployment.yaml when webapi.db.connectionStringSecretKeyRef is 
 {{- end -}}
 
 {{/*
-Service name of the bundled mongodb subchart, following the Bitnami common.names.fullname rule:
-a release name that already contains the chart name is used alone, so the release "terraform-backend-mongodb" gets the Service "terraform-backend-mongodb".
+returns the Service name of the bundled mongodb subchart, with the Bitnami common.names.fullname rule:
+a release name that already contains the chart name is used alone,
+so the release "terraform-backend-mongodb" gets the Service "terraform-backend-mongodb".
 */}}
 {{- define "terraform-backend-mongodb.mongoServiceName" -}}
 {{- if .Values.mongodb.fullnameOverride -}}
@@ -63,8 +59,7 @@ a release name that already contains the chart name is used alone, so the releas
 {{- end -}}
 
 {{/*
-Validate required values and emit a clear error message instead of silently rendering a placeholder
-or a broken manifest.
+fails the render with a clear message, instead of rendering a placeholder or a broken manifest
 */}}
 {{- define "terraform-backend-mongodb.validateValues" -}}
 {{- if .Values.webapi.enabled }}

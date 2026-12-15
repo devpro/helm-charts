@@ -1,6 +1,6 @@
 # Trackboard Helm Chart
 
-Helm chart for [Trackboard Web Application](https://github.com/devpro/container-images/tree/main/src/trackboard) — designed for container security workshops.
+Helm chart for [Trackboard Web Application](https://github.com/devpro/container-images/tree/main/src/trackboard), designed for container security workshops.
 
 ## Quick Start
 
@@ -31,4 +31,4 @@ kubectl delete namespace trackboard
 Check the [contribution guide](CONTRIBUTING.md).
 
 ---
-> ⚠️ **FOR WORKSHOP USE ONLY** — intentionally vulnerable, never expose to the internet.
+> ⚠️ **FOR WORKSHOP USE ONLY**: intentionally vulnerable, never expose to the internet.

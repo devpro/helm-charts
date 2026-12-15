@@ -1,11 +1,11 @@
-# Recipe of this chart for Fallstar: the choices a Sidelab deployment makes, and the values each one implies.
+# tells Fallstar the choices a Sidelab deployment makes, and the values each one implies.
 # Format: https://github.com/devpro/fallstar/blob/main/docs/sources.md
 title: Sidelab
 description: Interactive lab platform, one pod per lab session, each published on its own hostname.
 category: application
 namespace: sidelab
 layer: apps
-# The namespace is a resource of the infra layer, so the ExternalSecrets of the apps layer find it before the release exists.
+# leaves the namespace to the infra layer, so that the ExternalSecrets of the apps layer find it before the release exists
 createNamespace: false
 
 options:

@@ -55,7 +55,7 @@ spec:
             - name: http
               containerPort: {{ .containerPort }}
               protocol: TCP
-          # The health endpoint pings MongoDB, so a database outage would restart the server rather than take it out of the Service.
+          # checks the port only, because the health endpoint pings MongoDB, so a database outage would restart the server instead of taking it out of the Service
           livenessProbe:
             tcpSocket:
               port: http
@@ -138,10 +138,10 @@ spec:
               value: {{ $.Values.dotnet.openTelemetry.endpoint | quote }}
             - name: OTEL_EXPORTER_OTLP_PROTOCOL
               value: {{ $.Values.dotnet.openTelemetry.protocol | quote }}
-            # a MongoDB span can carry the command it traces, and a state write carries every secret of the workspace
+            # stays off, because a MongoDB span can carry the command it traces, and a state write carries every secret of the workspace
             - name: OTEL_DOTNET_AUTO_TRACES_MONGODB_INSTRUMENTATION_ENABLED
               value: "false"
-            # export the span and the counters of the history worker, which report a change set aside
+            # exports the span and the counters of the history worker, which report a change set aside
             - name: OTEL_DOTNET_AUTO_TRACES_ADDITIONAL_SOURCES
               value: "Devpro.TerraformBackend.History"
             - name: OTEL_DOTNET_AUTO_METRICS_ADDITIONAL_SOURCES

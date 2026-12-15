@@ -1,5 +1,5 @@
-# Scale-out configuration: mongo backend, no PVC, several replicas behind an ingress.
-# Guards the RollingUpdate branch of the Deployment strategy and the replica validation in _helpers.tpl.
+# covers scale-out: the mongo backend, no PVC, several replicas behind an ingress.
+# It guards the RollingUpdate branch of the Deployment strategy and the replica validation in _helpers.tpl.
 image:
   repository: ci-dummy-registry/app
 

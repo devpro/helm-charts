@@ -1,8 +1,8 @@
 apiVersion: v2
 name: webgoat
-description: OWASP WebGoat — intentionally vulnerable Java/Spring app for security workshops
+description: OWASP WebGoat, an intentionally vulnerable Java/Spring app for security workshops
 type: application
-version: 1.0.1
+version: 1.0.2
 appVersion: "2023.8"
 keywords:
   - security

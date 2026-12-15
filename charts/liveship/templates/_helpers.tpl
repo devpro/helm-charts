@@ -1,13 +1,9 @@
-{{/*
-Expand the name of the chart.
-*/}}
 {{- define "liveship.name" -}}
 {{- default .Chart.Name .Values.nameOverride | trunc 63 | trimSuffix "-" }}
 {{- end }}
 
 {{/*
-Create a default fully qualified app name.
-Truncated to 63 chars because some Kubernetes name fields have this limit.
+truncates the full name to 63 characters, because some Kubernetes name fields have this limit
 */}}
 {{- define "liveship.fullname" -}}
 {{- if .Values.fullnameOverride }}
@@ -22,16 +18,10 @@ Truncated to 63 chars because some Kubernetes name fields have this limit.
 {{- end }}
 {{- end }}
 
-{{/*
-Create chart label value (name + version).
-*/}}
 {{- define "liveship.chart" -}}
 {{- printf "%s-%s" .Chart.Name .Chart.Version | replace "+" "_" | trunc 63 | trimSuffix "-" }}
 {{- end }}
 
-{{/*
-Common labels applied to all resources.
-*/}}
 {{- define "liveship.labels" -}}
 helm.sh/chart: {{ include "liveship.chart" . }}
 {{ include "liveship.selectorLabels" . }}
@@ -41,17 +31,11 @@ app.kubernetes.io/version: {{ .Chart.AppVersion | quote }}
 app.kubernetes.io/managed-by: {{ .Release.Service }}
 {{- end }}
 
-{{/*
-Selector labels (used by Service and Deployment).
-*/}}
 {{- define "liveship.selectorLabels" -}}
 app.kubernetes.io/name: {{ include "liveship.name" . }}
 app.kubernetes.io/instance: {{ .Release.Name }}
 {{- end }}
 
-{{/*
-ServiceAccount name.
-*/}}
 {{- define "liveship.serviceAccountName" -}}
 {{- if .Values.serviceAccount.create }}
 {{- default (include "liveship.fullname" .) .Values.serviceAccount.name }}
@@ -61,7 +45,7 @@ ServiceAccount name.
 {{- end }}
 
 {{/*
-Name of the auth Secret (NEXTAUTH_SECRET / ENCRYPTION_KEY keys).
+names the auth Secret, which holds the keys NEXTAUTH_SECRET and ENCRYPTION_KEY
 */}}
 {{- define "liveship.authSecretName" -}}
 {{- if .Values.auth.existingSecret }}
@@ -72,7 +56,7 @@ Name of the auth Secret (NEXTAUTH_SECRET / ENCRYPTION_KEY keys).
 {{- end }}
 
 {{/*
-Name of the MongoDB connection Secret (MONGODB_URI key).
+names the MongoDB connection Secret, which holds the key MONGODB_URI
 */}}
 {{- define "liveship.mongoSecretName" -}}
 {{- if .Values.database.mongodb.existingSecret }}
@@ -83,10 +67,9 @@ Name of the MongoDB connection Secret (MONGODB_URI key).
 {{- end }}
 
 {{/*
-External URL of the app (NEXTAUTH_URL). auth.url wins; otherwise derived from
-the ingress host and TLS setting; otherwise localhost:3000, which matches the
-kubectl port-forward instructions in NOTES.txt (NextAuth builds every
-login/callback redirect from this value, so it has to be what the browser uses).
+returns auth.url, else the address built from the ingress host and TLS setting,
+else localhost:3000, which matches the kubectl port-forward of NOTES.txt.
+NextAuth builds every login and callback redirect from this value, so it must be the address the browser uses.
 */}}
 {{- define "liveship.nextauthUrl" -}}
 {{- if .Values.auth.url -}}
@@ -99,7 +82,7 @@ http://localhost:3000
 {{- end }}
 
 {{/*
-Full name of the bundled mongodb subchart, as its common.names.fullname computes it with the alias "mongodb".
+returns the full name of the bundled mongodb subchart, as its common.names.fullname computes it with the alias "mongodb"
 */}}
 {{- define "liveship.mongodbFullname" -}}
 {{- if .Values.mongodb.fullnameOverride -}}
@@ -115,9 +98,10 @@ Full name of the bundled mongodb subchart, as its common.names.fullname computes
 {{- end }}
 
 {{/*
-MONGODB_URI: database.mongodb.uri wins, then the bundled subchart.
-The bundled replica set is reached through each member's name in its headless Service, the names its replica set configuration holds, with the replica set name the driver checks.
-The database is selected by MONGODB_DB (database.mongodb.dbName), not the URI path.
+returns database.mongodb.uri, else the address of the bundled subchart.
+The bundled replica set is reached through the name of each member in its headless Service,
+because its replica set configuration holds these names, and with the replica set name that the driver checks.
+MONGODB_DB (database.mongodb.dbName) selects the database, not the URI path.
 */}}
 {{- define "liveship.mongoUri" -}}
 {{- if .Values.database.mongodb.uri -}}
@@ -133,21 +117,22 @@ The database is selected by MONGODB_DB (database.mongodb.dbName), not the URI pa
 {{- end }}
 
 {{/*
-true when DB_TYPE is sqlite.
+returns "true" when DB_TYPE is sqlite, and "" otherwise, which is false in an `if`
 */}}
 {{- define "liveship.sqlite" -}}
 {{- if eq .Values.database.type "sqlite" }}true{{ end -}}
 {{- end }}
 
 {{/*
-true when MONGODB_URI is set: from database.mongodb.uri, database.mongodb.existingSecret or the bundled mongodb chart, whatever DB_TYPE is.
+returns "true" when MONGODB_URI is set, whatever DB_TYPE is:
+from database.mongodb.uri, database.mongodb.existingSecret or the bundled mongodb chart
 */}}
 {{- define "liveship.mongodb" -}}
 {{- if or .Values.database.mongodb.uri .Values.database.mongodb.existingSecret .Values.mongodb.enabled }}true{{ end -}}
 {{- end }}
 
 {{/*
-Pod security context: on SQLite, fsGroup 1001 makes the volume writable by the image user, unless podSecurityContext sets its own.
+sets fsGroup to 1001 on SQLite, so that the image user can write to the volume, unless podSecurityContext has its own
 */}}
 {{- define "liveship.podSecurityContext" -}}
 {{- $context := deepCopy .Values.podSecurityContext -}}
@@ -160,12 +145,12 @@ Pod security context: on SQLite, fsGroup 1001 makes the volume writable by the i
 {{- end }}
 
 {{/*
-Environment of every Liveship container, server and worker alike.
+lists the sources common to every Liveship container, server and worker alike
 */}}
 {{- define "liveship.envFrom" -}}
 - configMapRef:
     name: {{ include "liveship.fullname" . }}-config
-# The Secrets' keys match the app's env var names exactly (envFrom has no per-key rename).
+# needs Secrets whose keys are the variable names of the app, because envFrom cannot rename a key
 - secretRef:
     name: {{ include "liveship.authSecretName" . }}
 {{- if include "liveship.mongodb" . }}
@@ -187,7 +172,7 @@ Environment of every Liveship container, server and worker alike.
 {{- end }}
 
 {{/*
-Environment of the worker, on top of liveship.env.
+completes liveship.env for the worker
 */}}
 {{- define "liveship.workerEnv" -}}
 - name: LINEAGE_INTERVAL_MINUTES
@@ -197,7 +182,7 @@ Environment of the worker, on top of liveship.env.
 {{- end }}
 
 {{/*
-Labels of the worker Pods: another name than the server's, so that neither the server Deployment, its Service nor its PodDisruptionBudget selects them.
+uses another name than the server, so that neither the server Deployment, its Service nor its PodDisruptionBudget selects the worker Pods
 */}}
 {{- define "liveship.workerSelectorLabels" -}}
 app.kubernetes.io/name: {{ include "liveship.name" . }}-worker
@@ -206,7 +191,7 @@ app.kubernetes.io/component: worker
 {{- end }}
 
 {{/*
-Annotations of an object running the worker, which serves no endpoint a probe could check: a probe that always passes would only hide that.
+silences the probe checks of kube-linter, because the worker serves no endpoint to check, and a probe that always passes would only hide that
 */}}
 {{- define "liveship.workerLinterAnnotations" -}}
 ignore-check.kube-linter.io/no-liveness-probe: "The worker serves no endpoint a probe could check."
@@ -223,10 +208,9 @@ app.kubernetes.io/managed-by: {{ .Release.Service }}
 {{- end }}
 
 {{/*
-NextAuth secret — auth.nextauthSecret wins; otherwise reused from the existing Secret on upgrade (via lookup), or freshly generated on first install.
-`lookup` returns nothing outside a real cluster (e.g. `helm template`), so offline rendering always generates a fresh value —
-expected, and harmless for a dry render.
-Only called from secret.yaml when auth.existingSecret is not set.
+returns auth.nextauthSecret, else the value of the existing Secret, else a new one on first install.
+`lookup` returns nothing outside a cluster, so `helm template` generates a new value each time.
+secret.yaml calls it only when auth.existingSecret is not set.
 */}}
 {{- define "liveship.nextauthSecret" -}}
 {{- if .Values.auth.nextauthSecret -}}
@@ -242,10 +226,9 @@ Only called from secret.yaml when auth.existingSecret is not set.
 {{- end }}
 
 {{/*
-Encryption key — same reuse-then-generate pattern as liveship.nextauthSecret above,
-except the generated value must be exactly 64 hex characters (the app enforces
-a 32-byte hex key): sha256sum of a random string gives exactly that.
-Only called from secret.yaml when auth.existingSecret is not set.
+returns auth.encryptionKey, else the value of the existing Secret, else a new one, as liveship.nextauthSecret does.
+The new value comes from sha256sum, because the app requires exactly 64 hex characters.
+secret.yaml calls it only when auth.existingSecret is not set.
 */}}
 {{- define "liveship.encryptionKey" -}}
 {{- if .Values.auth.encryptionKey -}}
@@ -261,7 +244,7 @@ Only called from secret.yaml when auth.existingSecret is not set.
 {{- end }}
 
 {{/*
-Validate required values and emit a clear error message.
+fails the render with a clear message, instead of letting a Pod fail at start
 */}}
 {{- define "liveship.validateValues" -}}
 {{- if not .Values.image.repository }}
@@ -306,7 +289,7 @@ Validate required values and emit a clear error message.
 {{- fail "ingress.host is required when ingress.enabled=true." }}
 {{- end }}
 {{- if and .Values.auth.encryptionKey (not (regexMatch "^[0-9a-fA-F]{64}$" .Values.auth.encryptionKey)) }}
-{{- fail "auth.encryptionKey must be exactly 64 hex characters (openssl rand -hex 32) — the app refuses any other shape at startup." }}
+{{- fail "auth.encryptionKey must be exactly 64 hex characters (openssl rand -hex 32): the app refuses any other shape at startup." }}
 {{- end }}
 {{- end }}
 

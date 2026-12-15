@@ -1,13 +1,13 @@
 # DVWA Helm Chart
 
-Helm chart for [Damn Vulnerable Web Application](https://github.com/digininja/DVWA) — designed for container security workshops.
+Helm chart for [Damn Vulnerable Web Application](https://github.com/digininja/DVWA), designed for container security workshops.
 
 ## Architecture
 
 Single pod with two containers:
 
-- **DVWA** — the PHP web app (port 80)
-- **MariaDB** — sidecar database (port 3306, localhost only)
+- **DVWA**: the PHP web app (port 80)
+- **MariaDB**: sidecar database (port 3306, localhost only)
 
 ## Quick Start
 
@@ -31,7 +31,7 @@ helm upgrade --install dvwa devpro/dvwa -f values.yaml --namespace dvwa --create
 1. Browse to the URL above
 2. Log in: `admin` / `password`
 3. Click **Create / Reset Database**
-4. Log in again — ready!
+4. Log in again: ready!
 
 ## Values
 
@@ -62,4 +62,4 @@ kubectl delete namespace dvwa
 Check the [contribution guide](CONTRIBUTING.md).
 
 ---
-> ⚠️ **FOR WORKSHOP USE ONLY** — intentionally vulnerable, never expose to the internet.
+> ⚠️ **FOR WORKSHOP USE ONLY**: intentionally vulnerable, never expose to the internet.

@@ -4,7 +4,10 @@ extends: default
 ignore:
   - 'charts/*/templates/**'
   - 'samples/charts/*/templates/**'
+  - '**/*.crds.yaml'
 rules:
+  # keeps the example values of an empty default nested under their key, which this rule rejects
+  comments-indentation: disable
   document-start: disable
   line-length:
     level: warning

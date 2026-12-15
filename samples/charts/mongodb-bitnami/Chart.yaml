@@ -5,7 +5,7 @@ type: application
 version: 0.2.0
 appVersion: "7.0.5"
 dependencies:
-  # ttps://github.com/bitnami/charts/blob/main/bitnami/mongodb
+  # https://github.com/bitnami/charts/blob/main/bitnami/mongodb
   - name: mongodb
     version: 14.10.1   # MongoDB 7.0.5
     repository: https://charts.bitnami.com/bitnami

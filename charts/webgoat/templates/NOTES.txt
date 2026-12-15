@@ -20,7 +20,7 @@
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
   1. Wait ~45s for the JVM to start
   2. Browse to WebGoat URL above
-  3. Click "Register new user" — create any account
+  3. Click "Register new user" and create any account
   4. Same credentials work in WebWolf
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━

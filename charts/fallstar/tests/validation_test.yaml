@@ -1,4 +1,4 @@
-# The rules of fallstar.validateValues, which run from secret.yaml.
+# covers the rules of fallstar.validateValues, which run from secret.yaml
 suite: values validation
 templates:
   - secret.yaml

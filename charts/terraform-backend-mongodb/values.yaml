@@ -3,20 +3,19 @@ webapi:
   host: ""
   name: tfbackend
   image: docker.io/devprofr/terraform-backend-mongodb
-  # images are hosted on DockerHub: https://hub.docker.com/r/devprofr/terraform-backend-mongodb/tags
-  tag: "1.3.36770971345"   # application version 1.3.0 (Chart.yaml appVersion), built by its pipeline run - avoid floating tags (e.g. latest) in Production
+  # ref. https://hub.docker.com/r/devprofr/terraform-backend-mongodb/tags
+  # comes from the pipeline run of application version 1.3.0 (appVersion in Chart.yaml), because a floating tag such as latest does not suit production
+  tag: "1.3.36770971345"
   replicaCount: 1
   port: 80
   containerPort: 8080
   healthEndpoint: /health
   db:
-    # -- Full MongoDB connection string, e.g. mongodb://user:pass@host:27017/?authSource=admin
-    # Not needed if mongodb.enabled=true below - the chart wires that up for you from
-    # mongodb.auth.rootPassword. Rendered as a plain env var unless connectionStringSecretKeyRef
-    # below is set instead.
+    # -- sets the MongoDB connection string, e.g. mongodb://user:pass@host:27017/?authSource=admin.
+    # It is not needed with mongodb.enabled=true, where the chart builds it from mongodb.auth.rootPassword.
+    # It is rendered as a plain environment variable, unless connectionStringSecretKeyRef is set.
     connectionString: ""
-    # -- Use your own pre-created Secret instead of connectionString above (rendered via secretKeyRef).
-    # Takes priority over connectionString and over the bundled mongodb chart below.
+    # -- reads the connection string from an existing Secret, which takes priority over connectionString and the bundled mongodb chart
     # connectionStringSecretKeyRef:
     #   name: ""
     #   key: ""
@@ -34,10 +33,9 @@ webapi:
     # requests:
     #   cpu: 100m
     #   memory: 64Mi
-  # -- Pod affinity/anti-affinity/node-affinity rules, passed through as-is.
-  # Defaults to requiring amd64 nodes: the image's baked-in OpenTelemetry auto-instrumentation
-  # native library (see Dockerfile) is amd64-only, so an arm64 node would fail to load the
-  # profiler. Clear this (affinity: {}) once/if an arm64-compatible image is published.
+  # -- sets the affinity rules of the Pod, passed as they are.
+  # The default requires amd64 nodes, because the OpenTelemetry native library in the image is amd64-only, and an arm64 node fails to load it.
+  # An arm64-compatible image needs affinity: {} instead.
   affinity:
     nodeAffinity:
       requiredDuringSchedulingIgnoredDuringExecution:
@@ -54,84 +52,87 @@ dotnet:
     framework: Information
     application: Information
   enableScalar: false
-  # false by default: the app redirects to HTTPS internally, which fights a TLS-terminating ingress
-  # that forwards plain HTTP to the pod.
+  # stays off by default, because the redirect of the app conflicts with an ingress that terminates TLS and forwards plain HTTP to the Pod
   httpsRedirectionEnabled: false
-  # The app image always ships with .NET auto-instrumentation baked in (see Dockerfile); these settings
-  # only control the standard OTEL_* exporter env vars the agent reads - they don't turn the agent itself
-  # on or off. When disabled, exporters are set to "none" so the agent doesn't try to reach a collector.
+  # sets the standard OTEL_* exporter variables that the .NET auto-instrumentation reads, which the image always contains.
+  # It never turns the agent itself on or off: when disabled, the exporters are "none", so that the agent does not try to reach a collector.
   openTelemetry:
     enabled: false
     # defaults to webapi.name when empty
     serviceName: ""
-    # OTLP collector endpoint, e.g. http://otel-collector:4318
+    # sends to this OTLP collector, e.g. http://otel-collector:4318
     endpoint: ""
     protocol: "http/protobuf"
 
-# Authentication hardening, available from application version 1.3.0.
-# Terraform's http backend sends a Basic credential on every single request and supports no token, so the same password is verified over and over and every failed guess costs the server a BCrypt verify.
+# hardens authentication, from application version 1.3.0.
+# The http backend of Terraform sends a Basic credential on every request and supports no token,
+# so the same password is verified over and over, and every failed guess costs the server a BCrypt verification.
 authentication:
-  # -- How long a verified credential is reused without running BCrypt again, which is what stops a busy terraform apply paying around 139 ms of CPU on every request.
-  # Set to 0 to disable the cache.
+  # -- reuses a verified credential for this number of seconds without running BCrypt again, and 0 disables the cache.
+  # Without it, a busy terraform apply pays around 139 ms of CPU on every request.
   credentialCacheSeconds: 60
-  # -- Consecutive failures before that username is refused from that source address.
+  # -- refuses a username from a source address after this number of consecutive failures.
   # The application refuses to start below 1.
   maxFailedAttempts: 10
-  # -- How long the refusal lasts, in seconds.
+  # -- sets how long the refusal lasts, in seconds.
   # The application refuses to start at 0 or below.
   lockoutSeconds: 300
 
-# State history, available from application version 1.3.1.
+# computes the history of the states, from application version 1.3.1.
 # A state write queues the replaced version, and a background worker computes the change into tf_state_history after the write returns.
 history:
-  # -- Run the worker that computes the history.
+  # -- runs the worker that computes the history.
   # At least one replica must run it, or the queue grows and no history is written.
   workerEnabled: true
-  # -- Estimated array item comparisons, about 70 bytes of memory each, above which a change is not computed.
+  # -- skips a change above this number of array item comparisons, an estimate that costs about 70 bytes of memory each.
   # The default bounds one diff to about 280 MB: size the memory limit of the container above it.
   # A change above it is set aside with an error naming the array, and the state itself is saved as usual.
   # The application refuses to start below 1.
   maxDiffComparisons: 4000000
 
-# Which reverse proxies the application believes when it reads the caller's address.
-# This is a prerequisite for the lockout above and for the authentication failure log, not a detail: behind an ingress an unconfigured application sees the proxy's address on every request, so every caller shares one lockout bucket and an attacker on the internet can lock the real operator out of the backend.
+# selects the reverse proxies that the application believes when it reads the address of the caller.
+# The lockout above and the authentication failure log both need it:
+# behind an ingress, an application without it sees the address of the proxy on every request.
+# Every caller then shares one lockout bucket, and an attacker on the internet can lock the real operator out of the backend.
 network:
-  # -- Accept X-Forwarded-For from any caller.
-  # It defaults to true because it is the only setting that works behind an ingress whose address is not known in advance, and because the alternative, every request looking like the ingress, is worse than the risk it avoids.
-  # It is safe where the pod is reachable through the ingress alone.
-  # Where other workloads can reach the service directly and are not trusted, set this to false and list the ingress below instead.
+  # -- accepts X-Forwarded-For from any caller.
+  # It is true by default, because nothing else works behind an ingress whose address is not known in advance,
+  # and because every request looking like the ingress is worse than the risk it avoids.
+  # It is safe where the Pod is reachable through the ingress alone.
+  # Where untrusted workloads can reach the Service directly, it must be false, with the ingress listed below.
   trustAllProxies: true
-  # -- Specific proxy addresses to trust, read only when trustAllProxies is false.
+  # -- trusts these proxy addresses, read only when trustAllProxies is false
   knownProxies: []
     # - 10.0.0.7
-  # -- Networks to trust in CIDR notation, read only when trustAllProxies is false.
+  # -- trusts these networks in CIDR notation, read only when trustAllProxies is false
   knownNetworks: []
     # - 10.42.0.0/16
 
-# Admits the ingress controller alone, which is what makes trustAllProxies safe: no other workload can reach the pod and choose the address its failed attempts are counted against.
+# admits the ingress controller alone, which is what makes trustAllProxies safe:
+# no other workload can reach the Pod and choose the address its failed attempts are counted against.
 # It needs a CNI that enforces NetworkPolicy, and the defaults match the Traefik of k3s and RKE2.
 networkPolicy:
-  # -- Render the NetworkPolicy.
+  # -- renders the NetworkPolicy
   enabled: false
-  # -- Namespace of the ingress controller, for example ingress-nginx.
+  # -- names the namespace of the ingress controller, for example ingress-nginx
   ingressControllerNamespace: kube-system
-  # -- Pod labels of the ingress controller in that namespace, for example app.kubernetes.io/name: ingress-nginx.
+  # -- selects the Pods of the ingress controller in that namespace, for example app.kubernetes.io/name: ingress-nginx
   ingressControllerPodSelector:
     app.kubernetes.io/name: traefik
-  # -- Other namespaces admitted, for example one that scrapes the pod.
+  # -- admits other namespaces, for example one that scrapes the Pod
   additionalIngressNamespaces: []
 
-# optional: image registry credentials, e.g. for a private mirror of the image above
+# holds registry credentials, for a private mirror of the image above for example
 imagePullSecrets: []
   # - name: my-registry-secret
 
 security:
   serviceAccount:
     create: false
-  # Hardened container settings for platforms that mandate the Kubernetes Pod Security Standards "restricted" profile (or an equivalent CIS benchmark policy):
-  # seccompProfile, dropping all Linux capabilities, and a read-only root filesystem. Disabled by default -
-  # readOnlyRootFilesystem needs to be validated against each environment before being turned on broadly
-  # (it redirects HOME to an emptyDir-backed /tmp so .NET's own writes keep working).
+  # hardens the container for platforms that mandate the "restricted" Pod Security Standard, or an equivalent CIS benchmark policy:
+  # seccompProfile, no Linux capability, and a read-only root filesystem.
+  # It stays off by default, because readOnlyRootFilesystem needs a validation in each environment.
+  # HOME then points to /tmp, an emptyDir, so that the writes of .NET still work.
   hardened:
     enabled: false
 
@@ -141,7 +142,7 @@ ingress:
   annotations: {}
     # cert-manager.io/cluster-issuer: letsencrypt-prod
 
-# embedded chart configuration: https://github.com/bitnami/charts/blob/main/bitnami/mongodb/values.yaml
+# configures the subchart: https://github.com/bitnami/charts/blob/main/bitnami/mongodb/values.yaml
 mongodb:
   enabled: false
   global:
@@ -153,13 +154,11 @@ mongodb:
       allowInsecureImages: true
   image:
     registry: docker.io
-    repository: bitnami/mongodb     # other options: chainguard/mongodb
-    tag: latest                     # IMPORTANT: latest should never be used in Production
+    repository: bitnami/mongodb     # accepts chainguard/mongodb too
+    tag: latest                     # must be a fixed version in production
   auth: {}
-    # -- Required when mongodb.enabled=true, unless webapi.db.connectionString or
-    # webapi.db.connectionStringSecretKeyRef is set instead. This is intentionally not
-    # auto-generated: the same value has to reach both this subchart's own root user AND
-    # the webapi connection string, and Helm cannot pass a chart-generated value into a
-    # subchart's values.
+    # -- must be set when mongodb.enabled=true, unless webapi.db.connectionString or webapi.db.connectionStringSecretKeyRef is.
+    # It is not generated, because the root user of the subchart and the connection string of the webapi need the same value,
+    # and Helm cannot pass a generated value to a subchart.
     # rootPassword: ""
     # existingSecret: ""

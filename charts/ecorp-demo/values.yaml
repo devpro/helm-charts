@@ -47,7 +47,7 @@ backend:
     - name: OpenTelemetry__ServiceName
       value: "EcorpBackendDemo"
   ingressExtraHosts:
-    # needed for calls from frontend (needs manual update of hosts file and go to swagger page to accept invalid certificate)
+    # serves the calls of the frontend, once the hosts file has this name and the browser has accepted the invalid certificate on the Swagger page
     - host: back.ecorp.demo
       paths:
         - path: /

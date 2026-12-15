@@ -1,6 +1,6 @@
 # Drupal Helm Chart
 
-Helm chart for Drupal — designed for container security workshops.
+Helm chart for Drupal, designed for container security workshops.
 
 ## Quick Start
 
@@ -31,4 +31,4 @@ kubectl delete namespace drupal
 Check the [contribution guide](CONTRIBUTING.md).
 
 ---
-> ⚠️ **FOR WORKSHOP USE ONLY** — intentionally vulnerable, never expose to the internet.
+> ⚠️ **FOR WORKSHOP USE ONLY**: intentionally vulnerable, never expose to the internet.

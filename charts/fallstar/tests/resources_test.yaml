@@ -1,4 +1,4 @@
-# The optional resources, each rendered only when its values ask for it.
+# covers the optional resources, each rendered only when its values ask for it
 suite: optional resources
 set:
   image.repository: registry.example.com/fallstar

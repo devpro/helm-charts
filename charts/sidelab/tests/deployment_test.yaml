@@ -1,5 +1,5 @@
 suite: deployment
-# configmap.yaml and secret.yaml are rendered too, the Deployment carrying their checksums.
+# renders configmap.yaml and secret.yaml too, because the Deployment carries their checksums
 templates:
   - deployment.yaml
   - configmap.yaml

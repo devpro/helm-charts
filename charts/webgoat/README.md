@@ -1,11 +1,11 @@
 # OWASP WebGoat Helm Chart
 
-Helm chart for [WebGoat Web Application](https://owasp.org/www-project-webgoat/) — designed for container security workshops.
+Helm chart for [WebGoat Web Application](https://owasp.org/www-project-webgoat/), designed for container security workshops.
 
 ## Architecture
 
-- **WebGoat** — main app
-- **WebWolf** — companion app for email/webhook exercises
+- **WebGoat**: main app
+- **WebWolf**: companion app for email/webhook exercises
 
 ## Quick Start
 
@@ -36,4 +36,4 @@ kubectl delete namespace webgoat
 Check the [contribution guide](CONTRIBUTING.md).
 
 ---
-> ⚠️ **FOR WORKSHOP USE ONLY** — intentionally vulnerable, never expose to the internet.
+> ⚠️ **FOR WORKSHOP USE ONLY**: intentionally vulnerable, never expose to the internet.

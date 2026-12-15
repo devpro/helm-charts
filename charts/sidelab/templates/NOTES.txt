@@ -32,7 +32,7 @@
   Password: (value of auth.adminPassword you supplied)
 {{- else }}
   Username: {{ .Values.auth.adminUsername }}
-  Password: auto-generated on first install — retrieve it with:
+  Password: auto-generated on first install, retrieve it with:
 
     kubectl get secret -n {{ .Release.Namespace }} {{ include "sidelab.authSecretName" . }} \
       -o jsonpath='{.data.ADMIN_PASSWORD}' | base64 -d; echo
@@ -51,7 +51,7 @@
   Lab domain : *.{{ include "sidelab.labDomain" . }}
 {{- else }}
   Lab sessions open directly on the node's IP, on a random NodePort per
-  session — nothing further to configure.
+  session, with nothing further to configure.
 {{- end }}
 
   Database   : {{ .Values.database.backend }}

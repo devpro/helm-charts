@@ -24,7 +24,7 @@ helm dependency update .
 ```
 
 Note: Bitnami's index currently redirects some downloads to `oci://registry-1.docker.io/bitnamicharts`, which can fail with a 401 for older versions.
-The same `mongodb-18.6.16.tgz` is used by the sidelab and keeptrack charts — copying it from a sibling `charts/` directory is a valid workaround as long as the version matches.
+The same `mongodb-18.6.16.tgz` is used by the sidelab and keeptrack charts: copying it from a sibling `charts/` directory is a valid workaround as long as the version matches.
 
 ## Review the generated manifest
 
@@ -40,7 +40,7 @@ untt .
 
 ## Validate on a local cluster
 
-The image is private on GHCR for now — create the pull secret first:
+The image is private on GHCR for now, so create the pull secret first:
 
 ```bash
 kubectl create secret docker-registry ghcr-pull -n liveship \

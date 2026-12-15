@@ -8,10 +8,10 @@ image:
 dvwa:
   adminUsername: admin
   adminPassword: password
-  # security level: low, medium, high, impossible
+  # accepts low, medium, high, impossible
   securityLevel: low
 
-# MariaDB (bundled sidecar)
+# runs as a sidecar of DVWA
 mariadb:
   image: mariadb:12.2
   rootPassword: dvwa
@@ -29,7 +29,7 @@ ingress:
   className: ""     # e.g. traefik
   tls:
     enabled: false
-    secretName: ""  # defaults to "<release>-dvwa-tls if empty"
+    secretName: ""  # defaults to "<release>-dvwa-tls" when empty
   annotations: {}
     # cert-manager.io/cluster-issuer: "letsencrypt-prod"
     # traefik.ingress.kubernetes.io/router.middlewares: default-redirect-https@kubernetescrd  # forces HTTPS redirect via Traefik middleware

@@ -1,11 +1,11 @@
-# Recipe of this chart for Fallstar: the choices a Fallstar deployment makes, and the values each one implies.
+# tells Fallstar the choices a Fallstar deployment makes, and the values each one implies.
 # Format: https://github.com/devpro/fallstar/blob/main/docs/sources.md
 title: Fallstar
 description: GitOps made easy, a catalog of recipes rendered into Flux, Argo CD or Fleet manifests on git branches.
 category: application
 namespace: fallstar
 layer: apps
-# The namespace is a resource of the infra layer, so the ExternalSecrets of the apps layer find it before the release exists.
+# leaves the namespace to the infra layer, so that the ExternalSecrets of the apps layer find it before the release exists
 createNamespace: false
 
 options:

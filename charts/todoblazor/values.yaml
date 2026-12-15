@@ -7,7 +7,6 @@ webapp:
   healthEndpoint: /health
   tls:
     secretName: todoblazor-tls
-  # optional
   tag: 1.1.22760735534    # ref. https://hub.docker.com/r/devprofr/todoblazor/tags
   replicaCount: 1
   resources: {}
@@ -21,10 +20,10 @@ webapp:
     # - name: xxx
     #   value: "yyyy"
   additionalPodLabels: {}
-  # mandatory
+  # must be set
   host: ""
   db:
-    # important: connectionString or connectionStringSecretKeyRef must be provided
+    # needs connectionString or connectionStringSecretKeyRef
     # connectionString: "someconnstring"
     # connectionStringSecretKeyRef:
     #   name: todoblazor-secret
@@ -51,7 +50,7 @@ ingress:
   annotations: {}
     # cert-manager.io/cluster-issuer: letsencrypt-prod
 
-# embedded chart configuration: https://github.com/bitnami/charts/blob/main/bitnami/mongodb/values.yaml
+# configures the subchart: https://github.com/bitnami/charts/blob/main/bitnami/mongodb/values.yaml
 mongodb:
   enabled: false
   global:
@@ -63,8 +62,8 @@ mongodb:
       allowInsecureImages: true
   image:
     registry: docker.io
-    repository: bitnami/mongodb     # other options: chainguard/mongodb
-    tag: latest                     # IMPORTANT: latest should never be used in Production
+    repository: bitnami/mongodb     # accepts chainguard/mongodb too
+    tag: latest                     # must be a fixed version in production
   auth: {}
     # rootPassword: ""
     # existingSecret:

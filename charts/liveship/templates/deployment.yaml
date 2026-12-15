@@ -14,10 +14,10 @@ spec:
   replicas: {{ .Values.replicaCount }}
   strategy:
     {{- if $sqlite }}
-    # Two Pods must never open the SQLite file at once.
+    # never lets two Pods open the SQLite file at once
     type: Recreate
     {{- else }}
-    # Every replica keeps its state in MongoDB, so a new Pod can serve beside an old one.
+    # lets a new Pod serve beside an old one, because every replica keeps its state in MongoDB
     type: RollingUpdate
     {{- end }}
   selector:
@@ -31,9 +31,7 @@ spec:
         {{- toYaml . | nindent 8 }}
         {{- end }}
       annotations:
-        # forces a rollout when the rendered ConfigMap/Secret content changes,
-        # even if the image tag doesn't — env vars are only read at container
-        # start, so Kubernetes won't otherwise notice a ConfigMap/Secret edit.
+        # forces a rollout when the ConfigMap or the Secret changes, because environment variables are only read at container start
         checksum/config: {{ include (print $.Template.BasePath "/configmap.yaml") . | sha256sum }}
         checksum/secret: {{ include (print $.Template.BasePath "/secret.yaml") . | sha256sum }}
         {{- with .Values.podAnnotations }}
@@ -76,8 +74,8 @@ spec:
             {{- toYaml .Values.resources | nindent 12 }}
           {{- end }}
           volumeMounts:
-            # Writable /tmp and Next.js runtime cache, so that containerSecurityContext.readOnlyRootFilesystem can be enabled.
-            # Per-Pod caches, nothing the app relies on across replicas or restarts.
+            # makes /tmp and the Next.js runtime cache writable, so that containerSecurityContext.readOnlyRootFilesystem can be enabled.
+            # They hold caches of one Pod, which the app never relies on across replicas or restarts.
             - name: tmp
               mountPath: /tmp
             - name: next-cache
@@ -90,7 +88,7 @@ spec:
             {{- toYaml . | nindent 12 }}
             {{- end }}
         {{- if and $sqlite .Values.worker.enabled }}
-        # On SQLite the worker shares the server's volume, which a ReadWriteOnce claim allows to one node only.
+        # runs the worker beside the server on SQLite, because a ReadWriteOnce claim allows the volume they share to one node only
         - name: worker
           image: "{{ .Values.image.repository }}:{{ .Values.image.tag }}"
           imagePullPolicy: {{ .Values.image.pullPolicy }}

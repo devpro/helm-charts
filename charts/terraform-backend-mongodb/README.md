@@ -31,11 +31,11 @@ three ways below to provide it; they're evaluated in this priority order:
 `webapi.db.connectionStringSecretKeyRef` > `webapi.db.connectionString` > the bundled `mongodb`
 subchart.
 
-### Option 1 - your own MongoDB, connection string in a pre-created Secret (recommended for Production)
+### Option 1: your own MongoDB, connection string in a pre-created Secret (recommended for Production)
 
 Create the Secret yourself (`kubectl create secret`, External Secrets Operator, Sealed Secrets, or
 your GitOps tool's secret management) with a key holding the full connection string, then point the
-chart at it. The chart neither reads nor creates a Secret of its own in this case - the plaintext
+chart at it. The chart neither reads nor creates a Secret of its own in this case: the plaintext
 value never appears in your values files or in Helm's release history:
 
 ```bash
@@ -53,10 +53,10 @@ webapi:
       key: connectionString
 ```
 
-### Option 2 - your own MongoDB, connection string as a chart value
+### Option 2: your own MongoDB, connection string as a chart value
 
 Point `webapi.db.connectionString` at a reachable, already-provisioned instance. The chart renders it
-directly as a plain env var - the plaintext value is visible in your values file, in `helm get
+directly as a plain env var: the plaintext value is visible in your values file, in `helm get
 values`/Helm's release history, and in the Pod spec, so prefer Option 1 for Production credentials:
 
 ```yaml
@@ -66,7 +66,7 @@ webapi:
     databaseName: "tfbackend"
 ```
 
-### Option 3 - bundled MongoDB (auto-wired, good for demos/testing)
+### Option 3: bundled MongoDB (auto-wired, good for demos/testing)
 
 Enable the bundled `mongodb` subchart and set its root password; the chart derives the connection
 string for you and renders it the same way as Option 2 (plain env var). Leave
@@ -79,7 +79,7 @@ mongodb:
     rootPassword: "changeme"
 ```
 
-Not recommended for anything you care about keeping - it's just another Pod with a PVC, not a
+Not recommended for anything you care about keeping: it's just another Pod with a PVC, not a
 managed/backed-up database.
 
 If none of the three is configured, or `mongodb.enabled=true` is set without `mongodb.auth.rootPassword`,

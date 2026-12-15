@@ -1,4 +1,4 @@
-# The NetworkPolicy, rendered against the bundled MongoDB so that the server starts.
+# renders the NetworkPolicy with the bundled MongoDB, so that the server starts
 mongodb:
   enabled: true
   auth:

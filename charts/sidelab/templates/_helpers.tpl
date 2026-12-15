@@ -1,13 +1,9 @@
-{{/*
-Expand the name of the chart.
-*/}}
 {{- define "sidelab.name" -}}
 {{- default .Chart.Name .Values.nameOverride | trunc 63 | trimSuffix "-" }}
 {{- end }}
 
 {{/*
-Create a default fully qualified app name.
-Truncated to 63 chars because some Kubernetes name fields have this limit.
+truncates the full name to 63 characters, because some Kubernetes name fields have this limit
 */}}
 {{- define "sidelab.fullname" -}}
 {{- if .Values.fullnameOverride }}
@@ -22,16 +18,10 @@ Truncated to 63 chars because some Kubernetes name fields have this limit.
 {{- end }}
 {{- end }}
 
-{{/*
-Create chart label value (name + version).
-*/}}
 {{- define "sidelab.chart" -}}
 {{- printf "%s-%s" .Chart.Name .Chart.Version | replace "+" "_" | trunc 63 | trimSuffix "-" }}
 {{- end }}
 
-{{/*
-Common labels applied to all resources.
-*/}}
 {{- define "sidelab.labels" -}}
 helm.sh/chart: {{ include "sidelab.chart" . }}
 {{ include "sidelab.selectorLabels" . }}
@@ -41,17 +31,11 @@ app.kubernetes.io/version: {{ .Chart.AppVersion | quote }}
 app.kubernetes.io/managed-by: {{ .Release.Service }}
 {{- end }}
 
-{{/*
-Selector labels (used by Service and Deployment).
-*/}}
 {{- define "sidelab.selectorLabels" -}}
 app.kubernetes.io/name: {{ include "sidelab.name" . }}
 app.kubernetes.io/instance: {{ .Release.Name }}
 {{- end }}
 
-{{/*
-ServiceAccount name.
-*/}}
 {{- define "sidelab.serviceAccountName" -}}
 {{- if .Values.serviceAccount.create }}
 {{- default (include "sidelab.fullname" .) .Values.serviceAccount.name }}
@@ -61,7 +45,7 @@ ServiceAccount name.
 {{- end }}
 
 {{/*
-Name of the auth Secret (JWT_SECRET / ADMIN_USERNAME / ADMIN_PASSWORD keys).
+names the auth Secret, which holds the keys JWT_SECRET, ADMIN_USERNAME and ADMIN_PASSWORD
 */}}
 {{- define "sidelab.authSecretName" -}}
 {{- if .Values.auth.existingSecret }}
@@ -72,7 +56,7 @@ Name of the auth Secret (JWT_SECRET / ADMIN_USERNAME / ADMIN_PASSWORD keys).
 {{- end }}
 
 {{/*
-Name of the MongoDB connection Secret (DB_URL key).
+names the MongoDB connection Secret, which holds the key DB_URL
 */}}
 {{- define "sidelab.mongoSecretName" -}}
 {{- if .Values.database.mongo.existingSecret }}
@@ -83,7 +67,7 @@ Name of the MongoDB connection Secret (DB_URL key).
 {{- end }}
 
 {{/*
-Ingress template ConfigMap name (for lab session Ingress resources).
+names the ConfigMap with the Ingress template of lab sessions
 */}}
 {{- define "sidelab.ingressTemplateConfigMap" -}}
 {{- if .Values.launcher.ingressTemplateConfigMap }}
@@ -93,18 +77,12 @@ Ingress template ConfigMap name (for lab session Ingress resources).
 {{- end }}
 {{- end }}
 
-{{/*
-Image tag.
-Falls back to .Chart.AppVersion.
-*/}}
 {{- define "sidelab.imageTag" -}}
 {{- .Values.image.tag | default .Chart.AppVersion }}
 {{- end }}
 
 {{/*
-Dashboard hostname.
-ingress.host wins; otherwise derived from the shared top-level `domain` value as "sidelab.<domain>".
-Empty if neither is set.
+returns ingress.host, else "sidelab.<domain>" from the top-level `domain` value, else nothing
 */}}
 {{- define "sidelab.ingressHost" -}}
 {{- if .Values.ingress.host -}}
@@ -115,9 +93,8 @@ Empty if neither is set.
 {{- end }}
 
 {{/*
-Address of the dashboard.
-launcher.publicUrl wins; otherwise derived from the dashboard Ingress host, https when ingress.tls.enabled.
-Empty without either, as a NodePort dashboard has no address the chart knows.
+returns launcher.publicUrl, else the address built from the dashboard Ingress host, https when ingress.tls.enabled.
+It returns nothing without either, because the chart knows no address of a NodePort dashboard.
 */}}
 {{- define "sidelab.publicUrl" -}}
 {{- if .Values.launcher.publicUrl -}}
@@ -128,9 +105,7 @@ Empty without either, as a NodePort dashboard has no address the chart knows.
 {{- end }}
 
 {{/*
-Lab session wildcard domain.
-launcher.labDomain wins; otherwise derived from the shared top-level `domain` value as "labs.<domain>".
-Empty if neither is set.
+returns launcher.labDomain, else "labs.<domain>" from the top-level `domain` value, else nothing
 */}}
 {{- define "sidelab.labDomain" -}}
 {{- if .Values.launcher.labDomain -}}
@@ -141,9 +116,9 @@ Empty if neither is set.
 {{- end }}
 
 {{/*
-MongoDB connection string.
-database.mongo.url wins; otherwise, with the bundled mongodb subchart, built from its standalone Service name "<release-name>-mongodb" and mongodb.auth.rootPassword.
-Only called from secret.yaml when database.mongo.existingSecret is not set.
+returns database.mongo.url, else the address of the bundled mongodb subchart,
+built from its standalone Service name "<release-name>-mongodb" and mongodb.auth.rootPassword.
+secret.yaml calls it only when database.mongo.existingSecret is not set.
 */}}
 {{- define "sidelab.mongoUrl" -}}
 {{- if .Values.database.mongo.url -}}
@@ -154,10 +129,9 @@ Only called from secret.yaml when database.mongo.existingSecret is not set.
 {{- end }}
 
 {{/*
-JWT secret.
-auth.jwtSecret wins; otherwise reused from the existing Secret on upgrade (via lookup), or freshly generated on first install.
-`lookup` returns nothing outside a real cluster (e.g. `helm template`), so offline rendering always generates a fresh value (expected, and harmless for a dry render).
-Only called from secret.yaml when auth.existingSecret is not set.
+returns auth.jwtSecret, else the value of the existing Secret, else a new one on first install.
+`lookup` returns nothing outside a cluster, so `helm template` generates a new value each time.
+secret.yaml calls it only when auth.existingSecret is not set.
 */}}
 {{- define "sidelab.jwtSecret" -}}
 {{- if .Values.auth.jwtSecret -}}
@@ -173,9 +147,8 @@ Only called from secret.yaml when auth.existingSecret is not set.
 {{- end }}
 
 {{/*
-Admin password.
-Same reuse-then-generate pattern as sidelab.jwtSecret above.
-Only called from secret.yaml when auth.existingSecret is not set.
+returns auth.adminPassword, else the value of the existing Secret, else a new one, as sidelab.jwtSecret does.
+secret.yaml calls it only when auth.existingSecret is not set.
 */}}
 {{- define "sidelab.adminPassword" -}}
 {{- if .Values.auth.adminPassword -}}
@@ -191,9 +164,9 @@ Only called from secret.yaml when auth.existingSecret is not set.
 {{- end }}
 
 {{/*
-Whether the configuration holds state only one launcher Pod may own: a sqlite database, or a volume that is not ReadWriteMany.
-Returns "true" or "" (empty is false in an `if`).
-Drives both the Deployment update strategy and the replica validation below.
+returns "true" when only one launcher Pod may own the state: a sqlite database, or a volume that is not ReadWriteMany.
+It returns "" otherwise, which is false in an `if`.
+The Deployment update strategy and the replica validation below both depend on it.
 */}}
 {{- define "sidelab.singleWriter" -}}
 {{- if eq .Values.database.backend "sqlite" -}}
@@ -204,7 +177,7 @@ true
 {{- end }}
 
 {{/*
-Highest number of Pods this release can end up running, autoscaling included.
+returns the highest number of Pods this release can run, autoscaling included
 */}}
 {{- define "sidelab.maxReplicas" -}}
 {{- if .Values.autoscaling.enabled -}}
@@ -215,7 +188,7 @@ Highest number of Pods this release can end up running, autoscaling included.
 {{- end }}
 
 {{/*
-Validate required values and emit a clear error message.
+fails the render with a clear message, instead of letting a Pod fail at start
 */}}
 {{- define "sidelab.validateValues" -}}
 {{- if not .Values.image.repository }}

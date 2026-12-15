@@ -32,7 +32,7 @@
 2. Browse to the URL above
 3. Log in with the credentials above
 4. Click  "Create / Reset Database"  on the setup page
-5. Log in again — you're ready!
+5. Log in again, you're ready!
 
 Current security level: {{ .Values.dvwa.securityLevel | upper }}
 
@@ -53,4 +53,4 @@ Change security level mid-workshop:
   # MariaDB logs
   kubectl logs -l app.kubernetes.io/name=dvwa -n {{ .Release.Namespace }} -c mariadb
 
-⚠️  FOR WORKSHOP USE ONLY — never expose to the internet long-term!
+⚠️  FOR WORKSHOP USE ONLY: never expose to the internet long-term!

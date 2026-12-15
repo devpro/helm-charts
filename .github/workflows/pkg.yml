@@ -1,6 +1,6 @@
 name: PKG
 # title: Continuous Delivery (Packaging)
-# requirements: a "gh-pages" branch holding index.yaml, with index.tpl and placeholder.png for the index page, and Pages published from GitHub Actions
+# needs a "gh-pages" branch holding index.yaml, with index.tpl and placeholder.png for the index page, and Pages published from GitHub Actions
 
 on:
   push:

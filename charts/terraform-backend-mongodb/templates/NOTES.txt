@@ -6,24 +6,24 @@ Web API:
   https://{{ .Values.webapi.host }}
 {{- end }}
 {{- else }}
-Ingress is disabled - reach the app via `kubectl port-forward` or your own ingress/gateway pointed
+Ingress is disabled: reach the app via `kubectl port-forward` or your own ingress/gateway pointed
 at the {{ .Values.webapi.name }} Service.
 {{- end }}
 
 {{- if not .Values.mongodb.enabled }}
 
-MongoDB is not managed by this chart (mongodb.enabled=false) - make sure webapi.db.connectionString
+MongoDB is not managed by this chart (mongodb.enabled=false): make sure webapi.db.connectionString
 (or webapi.db.connectionStringSecretKeyRef) points at a reachable, already-provisioned instance.
 {{- else }}
 
-MongoDB is managed by this chart (mongodb.enabled=true) - the webapi connection string was
+MongoDB is managed by this chart (mongodb.enabled=true): the webapi connection string was
 auto-derived from mongodb.auth.rootPassword.
 {{- end }}
 
 Check the rollout:
   kubectl get pods -n {{ .Release.Namespace }} -l app.kubernetes.io/instance={{ .Release.Name }}
 
-Create a user (there is no in-app way to do this - see CONTRIBUTING.md):
+Create a user (there is no in-app way to do this, see CONTRIBUTING.md):
   MONGODB_URI=<connection-string> ./tfbeadm create-user <username> <password> <tenant>
 
 {{- if not .Values.security.hardened.enabled }}

@@ -1,13 +1,7 @@
-{{/*
-Expand the name of the chart.
-*/}}
 {{- define "tinyfilemanager.name" -}}
 {{- default .Chart.Name .Values.nameOverride | trunc 63 | trimSuffix "-" }}
 {{- end }}
 
-{{/*
-Create a default fully qualified app name.
-*/}}
 {{- define "tinyfilemanager.fullname" -}}
 {{- if .Values.fullnameOverride }}
 {{- .Values.fullnameOverride | trunc 63 | trimSuffix "-" }}
@@ -21,16 +15,10 @@ Create a default fully qualified app name.
 {{- end }}
 {{- end }}
 
-{{/*
-Chart label.
-*/}}
 {{- define "tinyfilemanager.chart" -}}
 {{- printf "%s-%s" .Chart.Name .Chart.Version | replace "+" "_" | trunc 63 | trimSuffix "-" }}
 {{- end }}
 
-{{/*
-Common labels.
-*/}}
 {{- define "tinyfilemanager.labels" -}}
 helm.sh/chart: {{ include "tinyfilemanager.chart" . }}
 {{ include "tinyfilemanager.selectorLabels" . }}
@@ -40,9 +28,6 @@ app.kubernetes.io/version: {{ .Chart.AppVersion | quote }}
 app.kubernetes.io/managed-by: {{ .Release.Service }}
 {{- end }}
 
-{{/*
-Selector labels.
-*/}}
 {{- define "tinyfilemanager.selectorLabels" -}}
 app.kubernetes.io/name: {{ include "tinyfilemanager.name" . }}
 app.kubernetes.io/instance: {{ .Release.Name }}

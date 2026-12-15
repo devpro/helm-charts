@@ -1,4 +1,4 @@
-# The rules of liveship.validateValues, which run from secret.yaml.
+# covers the rules of liveship.validateValues, which run from secret.yaml
 suite: values validation
 templates:
   - secret.yaml
@@ -117,4 +117,4 @@ tests:
       auth.encryptionKey: too-short
     asserts:
       - failedTemplate:
-          errorMessage: auth.encryptionKey must be exactly 64 hex characters (openssl rand -hex 32) — the app refuses any other shape at startup.
+          errorMessage: "auth.encryptionKey must be exactly 64 hex characters (openssl rand -hex 32): the app refuses any other shape at startup."

@@ -2,7 +2,7 @@
 
 Let's see how to run MongoDB in a Kubernetes cluster, using Percona distribution.
 
-See [How to Run MongoDB on Kubernetes: Solutions, Pros and Cons](https://www.percona.com/blog/run-mongodb-in-kubernetes-solutions-pros-and-cons/) - January 5, 2024
+See [How to Run MongoDB on Kubernetes: Solutions, Pros and Cons](https://www.percona.com/blog/run-mongodb-in-kubernetes-solutions-pros-and-cons/), January 5, 2024
 
 ## Configuration
 

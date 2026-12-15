@@ -1,4 +1,5 @@
-# Loki as a single binary on the filesystem, since its scalable mode spreads three replicas of each target over distinct nodes and needs object storage.
+# runs Loki as a single binary on the filesystem,
+# because its scalable mode spreads three replicas of each target over distinct nodes and needs object storage
 loki:
   loki:
     auth_enabled: false
@@ -14,7 +15,7 @@ loki:
     replicas: 0
   backend:
     replicas: 0
-  # The self-monitoring and its test rely on the Grafana Agent operator, which a bare cluster lacks.
+  # stays off, because the self-monitoring and its test rely on the Grafana Agent operator, which a bare cluster lacks
   monitoring:
     selfMonitoring:
       enabled: false

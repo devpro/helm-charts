@@ -6,13 +6,13 @@ metadata:
   labels:
     {{- include "sidelab.labels" . | nindent 4 }}
 data:
-  # Refuses to start without a real JWT_SECRET.
+  # makes the launcher refuse to start without a real JWT_SECRET
   NODE_ENV: "production"
   LAUNCHER_PORT: "3000"
   LAUNCHER_BACKEND: {{ .Values.launcher.backend | quote }}
   LAB_IMAGE: {{ .Values.launcher.labImage | quote }}
   K8S_IMAGE_PULL_POLICY: {{ .Values.launcher.labImagePullPolicy | quote }}
-  # In minutes (the app parses these as minutes, not seconds).
+  # counts in minutes, not in seconds
   SESSION_DEFAULT_DURATION: {{ .Values.launcher.sessionDefaultDuration | quote }}
   SESSION_MAX_DURATION: {{ .Values.launcher.sessionMaxDuration | quote }}
   DB_BACKEND: {{ .Values.database.backend | quote }}
@@ -51,12 +51,11 @@ data:
   {{- with .Values.launcher.terraform.moduleSource }}
   TERRAFORM_MODULE_SOURCE: {{ . | quote }}
   {{- end }}
-  # The admin tenant's namespace is the default, as a fallback when namespaces cannot be listed.
+  # falls back to the namespace of the admin tenant, for when namespaces cannot be listed
   K8S_KNOWN_NAMESPACES: {{ .Values.launcher.knownNamespaces | default (printf "%s-admin" .Values.launcher.namespacePrefix) | quote }}
 ---
 {{- if and (eq .Values.launcher.labAccess "ingress") (not .Values.launcher.ingressTemplateConfigMap) }}
-# Default Ingress template for lab sessions, reusing the dashboard's ingress.className, ingress.tls and cert-manager annotation.
-# launcher.ingressTemplateConfigMap replaces it.
+# reuses ingress.className, ingress.tls and the cert-manager annotation of the dashboard, until launcher.ingressTemplateConfigMap replaces it
 apiVersion: v1
 kind: ConfigMap
 metadata:
@@ -76,8 +75,7 @@ data:
         sidelab.io/session: "{{"{{"}}SESSION_ID{{"}}"}}"
         sidelab.io/tenant: "{{"{{"}}TENANT{{"}}"}}"
       annotations:
-        # Long-lived WebSockets (terminal, VNC) — ingress-nginx otherwise drops
-        # them after its 60s default proxy-read-timeout. Traefik ignores these.
+        # keeps long-lived WebSockets (terminal, VNC) open, because ingress-nginx drops them after 60s by default, while Traefik ignores these annotations
         nginx.ingress.kubernetes.io/proxy-read-timeout: "3600"
         nginx.ingress.kubernetes.io/proxy-send-timeout: "3600"
         nginx.ingress.kubernetes.io/proxy-http-version: "1.1"

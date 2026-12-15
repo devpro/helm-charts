@@ -20,7 +20,7 @@
       svc/{{ include "liveship.fullname" . }} 3000:{{ .Values.service.port }}
 
   Then open: http://localhost:3000
-  (NEXTAUTH_URL defaults to exactly that, so login works out of the box —
+  (NEXTAUTH_URL defaults to exactly that, so login works out of the box:
   see auth.url in values.yaml before putting this behind a real hostname.)
 {{- end }}
 

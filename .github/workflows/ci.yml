@@ -25,7 +25,7 @@ jobs:
     name: Markup
     uses: devpro/github-workflow-parts/.github/workflows/reusable-markup-lint.yml@cab5721c896a7929bb84381a391df161e70facc9
 
-  # The VitePress site is published by the GitLab pipeline, as the Pages of this repository serve the chart repository.
+  # checks the site only, because the GitLab pipeline publishes it, as the Pages of this repository serve the chart repository
   docs:
     name: Docs
     uses: devpro/github-workflow-parts/.github/workflows/reusable-node-quality.yml@cab5721c896a7929bb84381a391df161e70facc9
@@ -40,13 +40,13 @@ jobs:
       changed: ${{ steps.list-changed.outputs.changed }}
       changed-charts: ${{ steps.list-changed.outputs.changed_charts }}
     env:
-      # Read from the environment rather than pasted into the scripts by GitHub.
+      # passes the value through the environment, so that GitHub does not paste it into the scripts
       DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
     steps:
       - name: Checkout repository
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
-          # note: important to have chart-testing work (see https://github.com/helm/chart-testing/issues/186)
+          # fetches the whole history, because chart-testing compares with the default branch (see https://github.com/helm/chart-testing/issues/186)
           fetch-depth: 0
           persist-credentials: false
       - name: Install Helm
@@ -75,7 +75,7 @@ jobs:
         uses: devpro/github-workflow-parts/actions/kubeconform/setup@cab5721c896a7929bb84381a391df161e70facc9
       - name: Validate manifests against the Kubernetes schemas
         run: ./scripts/validate_charts.sh
-      # The standalone binary of the helm-unittest plugin, so no plugin is installed into Helm.
+      # installs the standalone binary of the helm-unittest plugin, so that no plugin goes into Helm
       - name: Install helm-unittest
         uses: devpro/github-workflow-parts/actions/helm-unittest/setup@cab5721c896a7929bb84381a391df161e70facc9
       - name: Run chart unit tests
@@ -83,7 +83,6 @@ jobs:
           charts=$(dirname charts/*/tests | sort -u)
           untt $charts
 
-  # A job of its own, which IstarCI leaves out of a local run: the kind node runs as a privileged container on the Docker it is given.
   charts-install:
     name: Charts install
     needs: charts
@@ -92,7 +91,7 @@ jobs:
     timeout-minutes: 60
     steps:
       - name: Checkout repository
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
           fetch-depth: 0
           persist-credentials: false
@@ -102,16 +101,16 @@ jobs:
         uses: devpro/github-workflow-parts/actions/chart-testing/setup@cab5721c896a7929bb84381a391df161e70facc9
       - name: Add dependency chart repositories
         run: ./scripts/add_helm_repo.sh
-      # kind and kubectl are installed by an action of the workflow parts, as helm/kind-action is a JavaScript action, and a container image has neither preinstalled.
+      # uses an action of the workflow parts, because helm/kind-action is a JavaScript action, and a container image has neither kind nor kubectl
       - name: Install kind and kubectl
         uses: devpro/github-workflow-parts/actions/kind/setup@cab5721c896a7929bb84381a391df161e70facc9
-      # The cluster name carries the run, so two runs on one Docker daemon never share a cluster.
+      # carries the run in the cluster name, so that two runs on one Docker daemon never share a cluster
       - name: Create kind cluster
         id: create-cluster
         run: kind create cluster --name "ct-${GITHUB_RUN_ID}" --image kindest/node:v1.36.4@sha256:099e049362a1526b2db71494e1947aae99bd16290d7c895f2b7ea312e3cbfaed --wait 120s
       - name: Install charts
         env:
-          # Charts that cannot reach a ready state on a bare cluster, given here rather than in ct.yaml so that ct lint still covers them.
+          # excludes the charts that cannot become ready on a bare cluster, here and not in ct.yaml, so that ct lint still covers them.
           # Custom resources only, whose CRDs a bare cluster lacks: capi-templates, gitops-bootstrap, letsencrypt, rancher-cluster-templates.
           # Cloud providers and storage drivers: azure-storage, outscale.
           # Private images, which the cluster cannot pull: fallstar, liveship, sidelab, trackboard.
@@ -121,7 +120,7 @@ jobs:
             azure-storage,outscale,
             fallstar,liveship,sidelab,trackboard,
             wordpress
-          # Installs side by side on the one cluster, each chart in a release and a namespace of its own.
+          # installs the charts side by side on the one cluster, each in a release and a namespace of its own
           PARALLEL_INSTALLS: "3"
           CHANGED_CHARTS: ${{ needs.charts.outputs.changed-charts }}
         run: |
@@ -134,7 +133,7 @@ jobs:
             echo "No changed chart to install"
             exit 0
           fi
-          # Each install writes a log of its own, shown chart by chart once all are done, rather than interleaved.
+          # gives each install a log of its own, shown chart by chart at the end, so that the outputs do not interleave
           logs="$(mktemp -d)"
           printf '%s\n' "${charts[@]}" | xargs -P "$PARALLEL_INSTALLS" -I{} bash -c '
             name="$(basename "$1")"
@@ -153,7 +152,7 @@ jobs:
             echo "::error::Charts that did not install: $(tr '\n' ' ' < "$logs/failed")"
             exit 1
           fi
-      # Only a cluster this run created, since a failure before it leaves neither kind nor a cluster.
+      # deletes only a cluster this run created, because a failure before it leaves neither kind nor a cluster
       - name: Delete kind cluster
         if: always() && steps.create-cluster.outcome != 'skipped' && steps.create-cluster.outcome != ''
         run: kind delete cluster --name "ct-${GITHUB_RUN_ID}"

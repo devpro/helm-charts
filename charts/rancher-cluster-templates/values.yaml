@@ -3,26 +3,26 @@ cluster:
   labels: {}
   annotations: {}
 
-# cloud provider name (values can be aws, azure, cloudscale, digitalocean, equinix, exoscale, harvester, linode, nutanix, openstack, outscale, vsphere or custom)
+# accepts aws, azure, cloudscale, digitalocean, equinix, exoscale, harvester, linode, nutanix, openstack, outscale, vsphere or custom
 cloudprovider: ""
 
 agentEnvs: []
   # - name: string
   #   value: string
 
-# cloud credential secret name (do not need to be provided if using custom driver)
+# names the cloud credential Secret, not needed with a custom driver
 cloudCredentialSecretName: ""
 
 kubernetesVersion: "v1.24.14+rke2r1"
 
-# Rancher Kubernetes Engine options (Kubernetes distribution)
+# configures Rancher Kubernetes Engine, the Kubernetes distribution
 rke:
   localClusterAuthEndpoint:
     enabled: false
     fqdn: foo.bar.example
     caCerts: ""
 
-# specify user principal ids to be assiged as cluster members
+# assigns these user principal ids as cluster members
 # clusterMembers:
 # - principalName: "local://u-z8zl5"
 #   roleTemplateName: "cluster-member"

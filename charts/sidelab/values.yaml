@@ -1,11 +1,11 @@
-# -- Base domain: the dashboard defaults to sidelab.<domain> and lab sessions to *.labs.<domain>.
+# -- sets the base domain: the dashboard defaults to sidelab.<domain>, and lab sessions to *.labs.<domain>
 domain: ""
 
 image:
-  # -- Launcher image repository, required.
+  # -- must name the repository of the launcher image
   repository:
   pullPolicy: IfNotPresent
-  # -- Defaults to the chart appVersion.
+  # -- defaults to the appVersion of the chart
   tag: ""
 
 imagePullSecrets: []
@@ -14,55 +14,56 @@ imagePullSecrets: []
 nameOverride: ""
 fullnameOverride: ""
 
-# -- More than one replica requires database.backend=mongo and persistence.enabled=false.
+# -- needs database.backend=mongo and persistence.enabled=false above one replica
 replicaCount: 1
 
 auth:
-  # -- Signing secret, generated on first install when empty and kept across upgrades.
+  # -- signs the sessions, and is generated on first install when empty, then kept across upgrades
   jwtSecret: ""
-  # -- Initial admin account, only used while the database is empty.
+  # -- names the initial admin account, only created while the database is empty
   adminUsername: "admin"
-  # -- Generated on first install when empty, the install notes show how to read it.
+  # -- is generated on first install when empty, and the install notes show how to read it
   adminPassword: ""
-  # -- Existing Secret with the keys JWT_SECRET, ADMIN_USERNAME and ADMIN_PASSWORD, replacing the three values above.
+  # -- names an existing Secret with the keys JWT_SECRET, ADMIN_USERNAME and ADMIN_PASSWORD, replacing the three values above
   existingSecret: ""
 
-# Single sign-on through OpenID Connect (docs/configuration.md in sidelab), off while issuer is empty.
+# enables single sign-on through OpenID Connect once issuer is set (docs/configuration.md in sidelab)
 oidc:
-  # -- Issuer URL, such as https://keycloak.example.com/realms/platform.
+  # -- sets the issuer URL, e.g. https://keycloak.example.com/realms/platform
   issuer: ""
-  # -- The launcher's client at the provider.
+  # -- names the client of the launcher at the provider
   clientId: ""
-  # -- Secret of that client, written to the generated auth Secret; with auth.existingSecret, its OIDC_CLIENT_SECRET key instead.
+  # -- holds the secret of that client, written to the generated auth Secret.
+  # With auth.existingSecret, the key OIDC_CLIENT_SECRET of that Secret is read instead.
   clientSecret: ""
-  # -- What the button says after "Sign in with", the launcher's default when empty.
+  # -- completes the button label "Sign in with", with the default of the launcher when empty
   name: ""
 
 database:
-  # -- sqlite or mongo.
+  # -- accepts sqlite or mongo
   backend: "sqlite"
 
   sqlite:
     path: "/app/data/sidelab.db"
 
   mongo:
-    # -- Connection string, e.g. mongodb+srv://<user>:<password>@<host>/sidelab
+    # -- sets the connection string, e.g. mongodb+srv://<user>:<password>@<host>/sidelab
     url: ""
-    # -- Existing Secret with the key DB_URL, taking priority over url.
+    # -- names an existing Secret with the key DB_URL, which takes priority over url
     existingSecret: ""
 
-# Bundled Bitnami MongoDB, for a disposable demo only.
+# deploys the Bitnami MongoDB subchart, for a disposable demo only
 mongodb:
   enabled: false
   architecture: standalone
   auth:
     enabled: true
-    # -- Required when mongodb.enabled=true, unless database.mongo.url or database.mongo.existingSecret is set.
+    # -- must be set when mongodb.enabled=true, unless database.mongo.url or database.mongo.existingSecret is
     rootPassword: ""
   image:
     registry: docker.io
-    repository: bitnami/mongodb   # other options: chainguard/mongodb
-    tag: latest                   # IMPORTANT: latest should never be used in production
+    repository: bitnami/mongodb   # accepts chainguard/mongodb too
+    tag: latest                   # must be a fixed version in production
   persistence:
     enabled: true
     size: 4Gi
@@ -71,13 +72,13 @@ mongodb:
       allowInsecureImages: true
 
 persistence:
-  # -- Volume for /app/data, required with sqlite.
+  # -- keeps /app/data on a volume, and must be true with sqlite
   enabled: true
-  # -- Empty for the cluster default.
+  # -- uses the default class of the cluster when empty
   storageClass: ""
   accessMode: ReadWriteOnce
   size: 2Gi
-  # -- Existing PersistentVolumeClaim, instead of creating one.
+  # -- names an existing PersistentVolumeClaim, instead of creating one
   existingClaim: ""
 
 launcher:
@@ -86,77 +87,82 @@ launcher:
   labImage: "ghcr.io/devpro/sidelab-app:latest"
   labImagePullPolicy: "IfNotPresent"
 
-  # -- Default session duration, in minutes.
+  # -- sets the default duration of a session, in minutes
   sessionDefaultDuration: 30
-  # -- Maximum session duration, in minutes.
+  # -- sets the maximum duration of a session, in minutes
   sessionMaxDuration: 60
 
-  # -- How lab sessions are exposed: nodeport or ingress.
+  # -- exposes lab sessions through nodeport or ingress
   labAccess: "nodeport"
 
-  # -- Wildcard domain of lab sessions when labAccess=ingress, defaults to labs.<domain>.
+  # -- sets the wildcard domain of lab sessions with labAccess=ingress, and defaults to labs.<domain>
   labDomain: ""
 
-  # -- Address of the dashboard, which single sign-on and password reset build their links from; https://<ingress host> with the dashboard Ingress, http:// without ingress.tls.enabled.
+  # -- sets the address of the dashboard, which single sign-on and password reset build their links from.
+  # When empty, it is https://<ingress host> with the dashboard Ingress, or http:// without ingress.tls.enabled.
   publicUrl: ""
 
-  # -- ConfigMap holding a custom lab session Ingress template (key ingress-template.yaml), replacing the generated one.
+  # -- names a ConfigMap with a custom Ingress template for lab sessions (key ingress-template.yaml), replacing the generated one
   ingressTemplateConfigMap: ""
 
-  # -- Prefix of tenant namespaces.
+  # -- starts the name of every tenant namespace
   namespacePrefix: "sidelab"
 
-  # -- Additional tenant namespaces, comma-separated, only for namespaces created outside the launcher.
+  # -- adds tenant namespaces, comma-separated, and is only needed for namespaces created outside the launcher
   knownNamespaces: ""
 
-  # -- dockerconfigjson Secret in the release namespace used to pull labImage, copied into every tenant namespace.
+  # -- names the dockerconfigjson Secret of the release namespace used to pull labImage, copied into every tenant namespace
   labImagePullSecret: ""
 
-  # -- CIDRs a lab may reach beyond the internet, for a course that needs a private network; every private, shared and link-local range is closed otherwise.
+  # -- opens CIDRs to the labs, for a course that needs a private network, because every private, shared and link-local range is closed otherwise
   labEgressCidrs: []
 
-  # A course host declared runtime: vm runs as a pod booting a Firecracker guest, on nodes whose device plugin offers /dev/kvm (docs/kubernetes-vm.md in sidelab).
+  # applies to a course host declared runtime: vm, which runs as a pod booting a Firecracker guest,
+  # on nodes whose device plugin offers /dev/kvm (docs/kubernetes-vm.md in sidelab)
   vm:
-    # -- Image of the VM pods, built from sidelab's packages/vm.
+    # -- sets the image of the VM pods, built from packages/vm in sidelab
     image: "sidelab-vm:latest"
-    # -- Extended resource that brings /dev/kvm; devices.kubevirt.io/kvm on a cluster running KubeVirt.
+    # -- names the extended resource that brings /dev/kvm, devices.kubevirt.io/kvm on a cluster running KubeVirt
     kvmResource: "devic.es/kvm"
-    # -- Extended resource that brings /dev/net/tun; devices.kubevirt.io/tun on a cluster running KubeVirt.
+    # -- names the extended resource that brings /dev/net/tun, devices.kubevirt.io/tun on a cluster running KubeVirt
     tunResource: "devic.es/tun"
-    # -- RuntimeClass of the VM pods, which the cluster exempts from a baseline Pod Security level, since their prepare step adds NET_ADMIN.
+    # -- names the RuntimeClass of the VM pods, which the cluster exempts from a baseline Pod Security level, because their prepare step adds NET_ADMIN
     runtimeClass: ""
 
-  # A course host declared runtime: terraform is a machine an OpenTofu module provisions, which downloads its agent from the lab and dials it at the lab's URL, so that URL must be reachable from where the machine runs (docs/terraform.md in sidelab).
-  # Its state is kept under /app/data/terraform, so persistence.enabled keeps a launcher restart from losing track of machines that bill.
+  # applies to a course host declared runtime: terraform, a machine that an OpenTofu module provisions (docs/terraform.md in sidelab).
+  # The machine downloads its agent from the lab and dials it at the URL of the lab, so it must be able to reach that URL.
+  # The state is kept under /app/data/terraform, so persistence.enabled keeps a launcher restart from losing track of machines that bill.
   terraform:
-    # -- Module of a host whose lab.yaml names none.
+    # -- sets the module of a host whose lab.yaml names none
     moduleSource: ""
-    # -- Secret in the release namespace holding the provider's credentials as its standard variables (AWS_ACCESS_KEY_ID, ARM_CLIENT_SECRET, KUBE_TOKEN, ...), passed to the launcher and never to a lab.
+    # -- names the Secret of the release namespace with the provider credentials, passed to the launcher and never to a lab.
+    # Its keys are the standard variables of the provider (AWS_ACCESS_KEY_ID, ARM_CLIENT_SECRET, KUBE_TOKEN, ...).
     credentialsSecret: ""
 
 service:
-  # -- ClusterIP, NodePort or LoadBalancer.
+  # -- accepts ClusterIP, NodePort or LoadBalancer
   type: ClusterIP
   port: 3000
-  # -- Only used when service.type=NodePort.
+  # -- applies to service.type=NodePort only
   nodePort: ""
 
-# Dashboard Ingress. className, tls and the cert-manager.io/cluster-issuer annotation also apply to lab sessions.
+# exposes the dashboard, while className, tls and the cert-manager.io/cluster-issuer annotation also apply to lab sessions
 ingress:
   enabled: false
-  # -- e.g. "traefik" or "nginx".
+  # -- names the ingress class, e.g. "traefik" or "nginx"
   className: ""
-  # -- Dashboard hostname, defaults to sidelab.<domain>.
+  # -- sets the hostname of the dashboard, and defaults to sidelab.<domain>
   host: ""
   annotations: {}
     # cert-manager.io/cluster-issuer: "letsencrypt-prod"
   tls:
-    # -- Lab session URLs use https only when true, including when TLS terminates in front of the cluster.
+    # -- makes lab session URLs use https, so it must be true too when TLS terminates in front of the cluster
     enabled: false
     secretName: "sidelab-tls"
 
-# -- Runs as the image's node user, the group owning the data volume on the volume types that apply fsGroup.
-# A hostPath volume (MicroK8s microk8s-hostpath, k3s local-path) does not: files a root launcher wrote there need chown -R 1000:1000 on the node.
+# -- runs as the node user of the image, whose group owns the data volume on the volume types that apply fsGroup.
+# A hostPath volume (MicroK8s microk8s-hostpath, k3s local-path) does not apply it:
+# files that a root launcher wrote there need chown -R 1000:1000 on the node.
 podSecurityContext:
   runAsNonRoot: true
   runAsUser: 1000
@@ -167,7 +173,7 @@ podSecurityContext:
   seccompProfile:
     type: RuntimeDefault
 
-# -- The launcher writes only to /app/data and /tmp, both volumes.
+# -- keeps the root filesystem read-only, because the launcher only writes to /app/data and /tmp, both volumes
 containerSecurityContext:
   allowPrivilegeEscalation: false
   readOnlyRootFilesystem: true
@@ -199,40 +205,40 @@ readinessProbe:
   periodSeconds: 10
   failureThreshold: 3
 
-# Same requirements as replicaCount above.
+# has the same requirements as replicaCount above
 autoscaling:
   enabled: false
   minReplicas: 1
   maxReplicas: 3
   targetCPUUtilizationPercentage: 80
 
-# Only useful with two or more replicas: with one, it blocks node drains.
+# needs two replicas or more, because it blocks node drains with one
 podDisruptionBudget:
   enabled: false
   minAvailable: 1
 
 networkPolicy:
   enabled: false
-  # -- Namespace of the ingress controller allowed to reach the dashboard.
+  # -- names the namespace of the ingress controller, allowed to reach the dashboard
   ingressControllerNamespace: "kube-system"
-  # -- Pod labels of the ingress controller in that namespace.
+  # -- selects the Pods of the ingress controller in that namespace
   ingressControllerPodSelector:
     app.kubernetes.io/name: traefik
-  # -- Additional namespaces allowed to reach the dashboard.
+  # -- allows more namespaces to reach the dashboard
   additionalIngressNamespaces: []
-  # -- Additional CIDRs allowed on egress.
+  # -- allows more CIDRs on egress
   additionalEgressCIDRs: []
 
-# Required: the launcher creates the namespaces, Pods, Services and Ingresses of lab sessions.
+# must be created, because the launcher creates the namespaces, Pods, Services and Ingresses of lab sessions
 rbac:
   create: true
 
 serviceAccount:
   create: true
   annotations: {}
-  # -- Defaults to the chart fullname.
+  # -- defaults to the full name of the chart
   name: ""
-  # -- Required, the launcher calls the Kubernetes API with this token.
+  # -- must be true, because the launcher calls the Kubernetes API with this token
   automountServiceAccountToken: true
 
 nodeSelector: {}
@@ -242,7 +248,7 @@ affinity: {}
 podAnnotations: {}
 podLabels: {}
 
-# -- Extra launcher environment variables.
+# -- adds environment variables to the launcher.
 # TRUST_PROXY is the number of proxies in front of the launcher, needed for per-IP login throttling behind an ingress.
 extraEnv: []
   # - name: TRUST_PROXY

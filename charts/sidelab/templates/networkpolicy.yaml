@@ -15,7 +15,6 @@ spec:
     - Egress
 
   ingress:
-    # Allow from the ingress controller (see networkPolicy.ingressController* values)
     - from:
         - namespaceSelector:
             matchLabels:
@@ -26,13 +25,13 @@ spec:
       ports:
         - port: {{ .Values.service.port }}
           protocol: TCP
-    # Allow from the same namespace (e.g. curl from another Pod for healthchecks)
+    # lets another Pod of the namespace check the health of the launcher, with curl for example
     - from:
         - podSelector: {}
       ports:
         - port: {{ .Values.service.port }}
           protocol: TCP
-    # Lab Pods in tenant namespaces call the launcher back.
+    # lets lab Pods in tenant namespaces call the launcher back
     - from:
         - namespaceSelector:
             matchLabels:
@@ -51,20 +50,20 @@ spec:
     {{- end }}
 
   egress:
-    # DNS resolution
+    # allows DNS resolution
     - ports:
         - port: 53
           protocol: UDP
         - port: 53
           protocol: TCP
-    # Kubernetes API server and HTTPS remotes
+    # reaches the Kubernetes API server and HTTPS remotes
     - ports:
         - port: 443
           protocol: TCP
         - port: 6443
           protocol: TCP
     {{- if or (eq .Values.database.backend "mongo") .Values.mongodb.enabled }}
-    # MongoDB (bundled chart or external, Atlas also uses 27017 on its data nodes)
+    # reaches MongoDB, bundled or external, because Atlas also uses 27017 on its data nodes
     - ports:
         - port: 27017
           protocol: TCP

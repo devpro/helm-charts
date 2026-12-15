@@ -1,6 +1,6 @@
 # NextPortal Helm Chart
 
-Helm chart for [NextPortal Web Application](https://github.com/devpro/container-images/tree/main/src/nextportal) — designed for container security workshops.
+Helm chart for [NextPortal Web Application](https://github.com/devpro/container-images/tree/main/src/nextportal), designed for container security workshops.
 
 ## Quick Start
 
@@ -31,4 +31,4 @@ kubectl delete namespace nextportal
 Check the [contribution guide](CONTRIBUTING.md).
 
 ---
-> ⚠️ **FOR WORKSHOP USE ONLY** — intentionally vulnerable, never expose to the internet.
+> ⚠️ **FOR WORKSHOP USE ONLY**: intentionally vulnerable, never expose to the internet.

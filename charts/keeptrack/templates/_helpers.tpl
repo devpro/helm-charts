@@ -1,7 +1,7 @@
 {{/*
-Recommended Kubernetes labels (https://helm.sh/docs/chart_best_practices/labels/), added on top of the app-specific `app` / `app.kubernetes.io/name` labels every template already sets directly.
-These are informational only: never add them to a Deployment's spec.selector.matchLabels, which is immutable and would break `helm upgrade` for existing releases.
-Call with a dict: (dict "app" . "root" $) where "." is the current blazorapp/webapi values entry.
+adds the recommended Kubernetes labels (https://helm.sh/docs/chart_best_practices/labels/) to the `app` and `app.kubernetes.io/name` labels of every template.
+They must never go into the spec.selector.matchLabels of a Deployment, which is immutable, so `helm upgrade` would fail on existing releases.
+It takes a dict: (dict "app" . "root" $), where "." is the current blazorapp or webapi entry.
 */}}
 {{- define "keeptrack.commonLabels" -}}
 helm.sh/chart: {{ printf "%s-%s" .root.Chart.Name .root.Chart.Version | replace "+" "_" | trunc 63 | trimSuffix "-" }}

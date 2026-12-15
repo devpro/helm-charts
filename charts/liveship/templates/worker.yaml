@@ -1,8 +1,8 @@
 {{/*
-Pod of the worker on mongo, run as a Deployment or a CronJob.
+renders the Pod of the worker on MongoDB, run by a Deployment or a CronJob
 */}}
 {{- define "liveship.workerPodSpec" -}}
-# A failed --once run is retried within the Job, and the long-running worker always restarts.
+# retries a failed --once run within the Job, and always restarts the long-running worker
 restartPolicy: {{ ternary "OnFailure" "Always" .Values.worker.cronJob.enabled }}
 {{- with .Values.imagePullSecrets }}
 imagePullSecrets:
@@ -71,7 +71,7 @@ metadata:
     {{- include "liveship.workerLinterAnnotations" . | nindent 4 }}
 spec:
   schedule: {{ .Values.worker.cronJob.schedule | quote }}
-  # A run still going has its jobs locked in the database: a second one would only wait.
+  # skips a run while another is going, because the jobs are locked in the database, where a second run would only wait
   concurrencyPolicy: Forbid
   jobTemplate:
     spec:
@@ -95,7 +95,7 @@ metadata:
   annotations:
     {{- include "liveship.workerLinterAnnotations" . | nindent 4 }}
 spec:
-  # Schedules and locks live in the database, so any number of replicas runs each job once.
+  # accepts any number of replicas, because schedules and locks live in the database, so each job runs once
   replicas: {{ .Values.worker.replicaCount }}
   selector:
     matchLabels:
