@@ -94,6 +94,12 @@ Run the website with:
 npm run docs:dev
 ```
 
+Build the website and check its pages, links, assets and search index, as the pipeline does:
+
+```bash
+npm test
+```
+
 ### Markdown tips
 
 - Use Alerts when it makes sense:

@@ -25,6 +25,7 @@ kube-linter lint charts --config .kube-linter.yaml                        # the 
 scripts/validate_charts.sh [charts/<chart>]                               # validate the rendered manifests with kubeconform
 untt charts/<chart>                                                       # run the chart unit tests (helm-unittest binary)
 npm run docs:dev                                                          # serve the documentation site
+npm test                                                                  # build the documentation site and check its pages and links
 ```
 
 ## Releasing a chart

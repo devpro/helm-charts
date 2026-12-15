@@ -9,13 +9,13 @@ hero:
   actions:
     - theme: brand
       text: Getting started
-      link: /getting-started
+      link: /getting-started/
     # - theme: alt
     #   text: Application guides
-    #   link: /application-guides
+    #   link: /application-guides/
     # - theme: alt
     #   text: Custom charts
-    #   link: /custom-charts
+    #   link: /custom-charts/
 
 features:
   - title: GitOps Ready
