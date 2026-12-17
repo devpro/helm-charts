@@ -85,6 +85,10 @@ spec:
             {{- end }}
             - name: DatabaseSettings__DatabaseName
               value: {{ .db.databaseName }}
+            {{- range $index, $email := (.admin).emails }}
+            - name: Admin__Emails__{{ $index }}
+              value: {{ $email | quote }}
+            {{- end }}
       restartPolicy: Always
 {{- end }}
 {{ end }}

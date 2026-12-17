@@ -20,3 +20,26 @@ tests:
           content:
             name: Features__IsHttpsRedirectionEnabled
             value: "true"
+  - it: gives no administrator by default
+    asserts:
+      - notContains:
+          path: spec.template.spec.containers[0].env
+          content:
+            name: Admin__Emails__0
+          any: true
+  - it: gives each administrator email as an indexed variable, because the application reads the Admin:Emails list
+    set:
+      webapp.admin.emails:
+        - admin@example.com
+        - ops@example.com
+    asserts:
+      - contains:
+          path: spec.template.spec.containers[0].env
+          content:
+            name: Admin__Emails__0
+            value: admin@example.com
+      - contains:
+          path: spec.template.spec.containers[0].env
+          content:
+            name: Admin__Emails__1
+            value: ops@example.com

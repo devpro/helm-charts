@@ -29,6 +29,11 @@ webapp:
     #   name: todoblazor-secret
     #   key: db-connectionstring
     databaseName: "todoblazor"
+  admin:
+    # -- emails of the administrators, who invite the users and create the password reset links;
+    # an administrator registers only with an invitation made for their email (see scripts/create_invitation.sh in todo-blazor)
+    emails: []
+      # - admin@example.com
 
 dotnet:
   environment: Production
