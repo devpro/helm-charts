@@ -2,8 +2,8 @@ apiVersion: v2
 name: todoblazor
 description: Helm chart for Todo Blazor web application
 type: application
-version: 0.1.6
-appVersion: "1.0.0"
+version: 0.1.7
+appVersion: "1.1.1"
 dependencies:
   - name: mongodb
     version: 18.6.16   # MongoDB 8.2.6
