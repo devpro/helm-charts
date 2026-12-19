@@ -3,6 +3,26 @@ entries:
   azure-storage:
   - apiVersion: v2
     appVersion: 1.0.0
+    created: "2026-12-19T20:33:28.51326587Z"
+    dependencies:
+    - name: azuredisk-csi-driver
+      repository: https://raw.githubusercontent.com/kubernetes-sigs/azuredisk-csi-driver/master/charts
+      version: v1.24.0
+    - name: blob-csi-driver
+      repository: https://raw.githubusercontent.com/kubernetes-sigs/blob-csi-driver/master/charts
+      version: v1.17.0
+    description: Helm chart for managing Azure Storage
+    digest: 8dacb80a03df672d46b54cb1fbec97db37331bbeaa178656327f6a35fa3f54ea
+    maintainers:
+    - email: bertrand@devpro.fr
+      name: devpro
+    name: azure-storage
+    type: application
+    urls:
+    - https://github.com/devpro/helm-charts/releases/download/azure-storage-0.1.1/azure-storage-0.1.1.tgz
+    version: 0.1.1
+  - apiVersion: v2
+    appVersion: 1.0.0
     created: "2022-11-21T08:37:56.002422554Z"
     dependencies:
     - name: azuredisk-csi-driver
@@ -22,6 +42,20 @@ entries:
     - https://github.com/devpro/helm-charts/releases/download/azure-storage-0.1.0/azure-storage-0.1.0.tgz
     version: 0.1.0
   capi-templates:
+  - apiVersion: v2
+    appVersion: 1.0.0
+    created: "2026-12-19T20:33:28.771704006Z"
+    description: Helm chart for Cluster API (CAPI) Templates
+    digest: 9c4129fe58369a4a57ad7ce01e447fb7a46b6367a22f592748dda9103824250c
+    home: https://github.com/devpro/helm-charts/tree/main/charts/capi-templates
+    maintainers:
+    - email: bertrand@devpro.fr
+      name: devpro
+    name: capi-templates
+    type: application
+    urls:
+    - https://github.com/devpro/helm-charts/releases/download/capi-templates-0.1.5/capi-templates-0.1.5.tgz
+    version: 0.1.5
   - apiVersion: v2
     appVersion: 1.0.0
     created: "2026-10-29T10:42:49.62077568Z"
@@ -53,6 +87,19 @@ entries:
   cow-demo:
   - apiVersion: v2
     appVersion: 2.0.0
+    created: "2026-12-19T20:33:29.037988488Z"
+    description: Helm chart for Cow Demo Application
+    digest: 8f556dcf98dc57721e622a5bd1db22f72bf21b4332cea4fe74b2e2df1132b4cf
+    maintainers:
+    - email: bertrand@devpro.fr
+      name: devpro
+    name: cow-demo
+    type: application
+    urls:
+    - https://github.com/devpro/helm-charts/releases/download/cow-demo-0.2.5/cow-demo-0.2.5.tgz
+    version: 0.2.5
+  - apiVersion: v2
+    appVersion: 2.0.0
     created: "2026-10-29T10:42:49.779401426Z"
     description: Helm chart for Cow Demo Application
     digest: 4545f1af548e0aaa9c4f9969974c0df95c7f0ba0b2a1d53c58e4b31f64a63632
@@ -78,6 +125,25 @@ entries:
     - https://github.com/devpro/helm-charts/releases/download/cow-demo-0.2.3/cow-demo-0.2.3.tgz
     version: 0.2.3
   devpro-salesportal:
+  - apiVersion: v2
+    appVersion: 1.1.50507547938
+    created: "2026-12-19T20:33:29.25035154Z"
+    dependencies:
+    - alias: mongodb
+      condition: mongodb.enabled
+      name: mongodb
+      repository: https://charts.bitnami.com/bitnami
+      version: 18.1.10
+    description: Helm chart for Devpro Sales Portal
+    digest: 93e8333c9aa54589a93f5eeaa8a06eccd9421e1530c77a5b6195ee0b99d581f4
+    maintainers:
+    - email: bertrand@devpro.fr
+      name: devpro
+    name: devpro-salesportal
+    type: application
+    urls:
+    - https://github.com/devpro/helm-charts/releases/download/devpro-salesportal-0.2.10/devpro-salesportal-0.2.10.tgz
+    version: 0.2.10
   - apiVersion: v2
     appVersion: 1.1.18203306613
     created: "2026-10-29T10:42:49.916617948Z"
@@ -119,6 +185,24 @@ entries:
   drupal:
   - apiVersion: v2
     appVersion: 8.5.0
+    created: "2026-12-19T20:33:29.517739912Z"
+    description: Drupal Web Application for container security workshops
+    digest: 9d3455ced27143fdb5ad4677ecf86ace874575a2918665e0700e58789d5ef6d3
+    keywords:
+    - security
+    - vulnerable
+    - workshop
+    - training
+    maintainers:
+    - email: bertrand@devpro.fr
+      name: devpro
+    name: drupal
+    type: application
+    urls:
+    - https://github.com/devpro/helm-charts/releases/download/drupal-1.0.3/drupal-1.0.3.tgz
+    version: 1.0.3
+  - apiVersion: v2
+    appVersion: 8.5.0
     created: "2026-10-29T10:42:50.069611388Z"
     description: Drupal Web Application - for container security workshops
     digest: b01ef1a9f0677cf999dee7f8b4f61b338c1b30d2d2d860a711eb9dbd2d2d0ffe
@@ -154,6 +238,24 @@ entries:
     - https://github.com/devpro/helm-charts/releases/download/drupal-1.0.1/drupal-1.0.1.tgz
     version: 1.0.1
   dvwa:
+  - apiVersion: v2
+    appVersion: 1.0.0
+    created: "2026-12-19T20:33:29.744475599Z"
+    description: Damn Vulnerable Web Application for container security workshops
+    digest: a7a22ec50acdff42025d2ef84abd188b6b53c52af95a4e6a7cf6e5d57a76ec79
+    keywords:
+    - security
+    - vulnerable
+    - workshop
+    - training
+    maintainers:
+    - email: bertrand@devpro.fr
+      name: devpro
+    name: dvwa
+    type: application
+    urls:
+    - https://github.com/devpro/helm-charts/releases/download/dvwa-1.0.4/dvwa-1.0.4.tgz
+    version: 1.0.4
   - apiVersion: v2
     appVersion: 1.0.0
     created: "2026-10-29T10:42:50.276232804Z"
@@ -193,6 +295,19 @@ entries:
   ecorp-demo:
   - apiVersion: v2
     appVersion: 1.1.0
+    created: "2026-12-19T20:33:30.000233242Z"
+    description: Helm chart for E Corp demo
+    digest: 7507bcf62d93483dcc459550f37f494e915c282b708f65d6ee8d81d1d4d6619e
+    maintainers:
+    - email: bertrand@devpro.fr
+      name: devpro
+    name: ecorp-demo
+    type: application
+    urls:
+    - https://github.com/devpro/helm-charts/releases/download/ecorp-demo-0.2.2/ecorp-demo-0.2.2.tgz
+    version: 0.2.2
+  - apiVersion: v2
+    appVersion: 1.1.0
     created: "2025-08-04T09:43:19.88607993Z"
     description: Helm chart for E Corp demo
     digest: adb2337de212ba11588aa87060d46dbd706e65632df597d01525e9837260309b
@@ -205,6 +320,26 @@ entries:
     - https://github.com/devpro/helm-charts/releases/download/ecorp-demo-0.2.1/ecorp-demo-0.2.1.tgz
     version: 0.2.1
   fallstar:
+  - apiVersion: v2
+    created: "2026-12-19T20:33:30.275961761Z"
+    description: 'GitOps made easy. Deploys the Fallstar server, a catalog of recipes
+      rendered into Flux, Argo CD or Fleet manifests on git branches. '
+    digest: 221a2b84819f134cfe0bd4ad41210e86a101f520a5bc2b0d4170fa1c2f835757
+    home: https://github.com/devpro/helm-charts
+    keywords:
+    - fallstar
+    - gitops
+    - flux
+    maintainers:
+    - email: bertrand@devpro.fr
+      name: devpro
+    name: fallstar
+    sources:
+    - https://github.com/devpro/helm-charts
+    type: application
+    urls:
+    - https://github.com/devpro/helm-charts/releases/download/fallstar-0.1.1/fallstar-0.1.1.tgz
+    version: 0.1.1
   - apiVersion: v2
     created: "2026-10-29T10:42:50.490382296Z"
     description: 'GitOps made easy. Deploys the Fallstar server, a catalog of recipes
@@ -228,6 +363,20 @@ entries:
   game-2048:
   - apiVersion: v2
     appVersion: 1.0.0
+    created: "2026-12-19T20:33:30.56807153Z"
+    description: Helm chart for Game 2048
+    digest: fb11f0755f8008b83ddc65220181887d8f181bb39c6fd31c524b0b91d9fdf018
+    home: https://github.com/devpro/helm-charts/tree/main/charts/game-2048
+    maintainers:
+    - email: bertrand@devpro.fr
+      name: devpro
+    name: game-2048
+    type: application
+    urls:
+    - https://github.com/devpro/helm-charts/releases/download/game-2048-0.1.3/game-2048-0.1.3.tgz
+    version: 0.1.3
+  - apiVersion: v2
+    appVersion: 1.0.0
     created: "2025-08-04T09:43:20.016828089Z"
     description: Helm chart for Game 2048
     digest: 4a3455ebce6243cf1ca2f8bc75ca2c2edab30c76c6cf6afc6a498764a05769ff
@@ -241,6 +390,19 @@ entries:
     - https://github.com/devpro/helm-charts/releases/download/game-2048-0.1.2/game-2048-0.1.2.tgz
     version: 0.1.2
   gitops-bootstrap:
+  - apiVersion: v2
+    appVersion: 1.0.0
+    created: "2026-12-19T20:33:30.806625282Z"
+    description: Helm chart for managing bootstraping GitOps
+    digest: 7cfe465e41fc59b9decf90adf9081047bf3fc6b0b614975c9882bbc72da053dd
+    maintainers:
+    - email: bertrand@devpro.fr
+      name: devpro
+    name: gitops-bootstrap
+    type: application
+    urls:
+    - https://github.com/devpro/helm-charts/releases/download/gitops-bootstrap-0.1.2/gitops-bootstrap-0.1.2.tgz
+    version: 0.1.2
   - apiVersion: v2
     appVersion: 1.0.0
     created: "2026-10-29T10:42:50.675412153Z"
@@ -268,6 +430,37 @@ entries:
     - https://github.com/devpro/helm-charts/releases/download/gitops-bootstrap-0.1.0/gitops-bootstrap-0.1.0.tgz
     version: 0.1.0
   grafana-stack:
+  - apiVersion: v2
+    appVersion: 10.3.1
+    created: "2026-12-19T20:33:31.117184541Z"
+    dependencies:
+    - condition: grafana.enabled
+      name: grafana
+      repository: https://grafana.github.io/helm-charts
+      version: 7.3.0
+    - condition: loki.enabled
+      name: loki
+      repository: https://grafana.github.io/helm-charts
+      version: 5.42.2
+    - condition: tempo.enabled
+      name: tempo
+      repository: https://grafana.github.io/helm-charts
+      version: 1.7.1
+    - condition: mimir-distributed.enabled
+      name: mimir-distributed
+      repository: https://grafana.github.io/helm-charts
+      version: 5.2.1
+    description: Helm chart for managing Grafana Stack
+    digest: 1dd712c36ff3b4cb70430310df11e1eb32c8c8ee060bf3469ee69300355edb44
+    home: https://github.com/devpro/helm-charts/tree/main/charts/grafana-stack
+    maintainers:
+    - email: bertrand@devpro.fr
+      name: devpro
+    name: grafana-stack
+    type: application
+    urls:
+    - https://github.com/devpro/helm-charts/releases/download/grafana-stack-0.2.4/grafana-stack-0.2.4.tgz
+    version: 0.2.4
   - apiVersion: v2
     appVersion: 10.3.1
     created: "2026-10-29T10:42:50.869107042Z"
@@ -333,6 +526,30 @@ entries:
   keeptrack:
   - apiVersion: v2
     appVersion: 2.4.6
+    created: "2026-12-19T20:33:31.351264887Z"
+    dependencies:
+    - alias: mongodb
+      condition: mongodb.enabled
+      name: mongodb
+      repository: https://charts.bitnami.com/bitnami
+      version: 18.6.16
+    description: Helm chart for Keeptrack
+    digest: 0e53957f3729479ed9b2d95e256461ed93cbc61ea051710b9ee7d48461fdc105
+    home: https://github.com/devpro/keeptrack
+    keywords:
+    - keeptrack
+    maintainers:
+    - email: bertrand@devpro.fr
+      name: devpro
+    name: keeptrack
+    sources:
+    - https://github.com/devpro/keeptrack
+    type: application
+    urls:
+    - https://github.com/devpro/helm-charts/releases/download/keeptrack-0.2.8/keeptrack-0.2.8.tgz
+    version: 0.2.8
+  - apiVersion: v2
+    appVersion: 2.4.6
     created: "2026-10-29T10:42:51.038109229Z"
     dependencies:
     - alias: mongodb
@@ -382,6 +599,19 @@ entries:
   letsencrypt:
   - apiVersion: v2
     appVersion: 1.0.0
+    created: "2026-12-19T20:33:31.577933505Z"
+    description: Helm chart for managing Let's Encrypt certificate issuers
+    digest: 510cd2baa518f69fbf23e805ad9a8d88c8e3d8785ab6c0dd97aaa70ac139b9c6
+    maintainers:
+    - email: bertrand@devpro.fr
+      name: devpro
+    name: letsencrypt
+    type: application
+    urls:
+    - https://github.com/devpro/helm-charts/releases/download/letsencrypt-0.1.6/letsencrypt-0.1.6.tgz
+    version: 0.1.6
+  - apiVersion: v2
+    appVersion: 1.0.0
     created: "2026-10-29T10:42:51.164670499Z"
     description: Helm chart for managing Let's Encrypt certificate issuers
     digest: 4bbc3ae7d13d7995cc887ece2656795dc8dbbfb826d402a9ecf7d2d81474a374
@@ -407,6 +637,36 @@ entries:
     - https://github.com/devpro/helm-charts/releases/download/letsencrypt-0.1.4/letsencrypt-0.1.4.tgz
     version: 0.1.4
   liveship:
+  - apiVersion: v2
+    appVersion: 0.1.1
+    created: "2026-12-19T20:33:31.789778652Z"
+    dependencies:
+    - alias: mongodb
+      condition: mongodb.enabled
+      name: mongodb
+      repository: https://charts.bitnami.com/bitnami
+      version: 18.6.16
+    description: 'One platform for an organization''s infrastructure, security posture,
+      and code. Deploys the Liveship server and its background worker, on SQLite or
+      on a MongoDB replica set, reading the Terraform states terraform-backend-mongodb
+      writes to MongoDB. '
+    digest: 8df547b65ccbbd16ab134ddbb119b63d108986001a634c065aac5b9e881ecc47
+    home: https://github.com/devpro/helm-charts
+    keywords:
+    - liveship
+    - infrastructure
+    - kubernetes
+    - terraform
+    maintainers:
+    - email: bertrand@devpro.fr
+      name: devpro
+    name: liveship
+    sources:
+    - https://github.com/devpro/helm-charts
+    type: application
+    urls:
+    - https://github.com/devpro/helm-charts/releases/download/liveship-0.1.1/liveship-0.1.1.tgz
+    version: 0.1.1
   - apiVersion: v2
     appVersion: 0.1.0
     created: "2026-07-19T10:45:56.092510929Z"
@@ -437,6 +697,25 @@ entries:
     - https://github.com/devpro/helm-charts/releases/download/liveship-0.1.0/liveship-0.1.0.tgz
     version: 0.1.0
   nextportal:
+  - apiVersion: v2
+    appVersion: 0.1.0
+    created: "2026-12-19T20:33:32.003849184Z"
+    description: NextPortal web application, intentionally vulnerable by default for
+      security workshops
+    digest: bfd4e566eebc73f36a0adda0b8b80bffed29b548fa41c52565c5fc0e41dc8d21
+    keywords:
+    - security
+    - vulnerable
+    - workshop
+    - owasp
+    maintainers:
+    - email: bertrand@devpro.fr
+      name: devpro
+    name: nextportal
+    type: application
+    urls:
+    - https://github.com/devpro/helm-charts/releases/download/nextportal-1.0.2/nextportal-1.0.2.tgz
+    version: 1.0.2
   - apiVersion: v2
     appVersion: 0.1.0
     created: "2026-10-29T10:42:51.287494657Z"
@@ -478,6 +757,20 @@ entries:
   nfs-ganesha:
   - apiVersion: v2
     appVersion: 1.0.0
+    created: "2026-12-19T20:33:32.200965685Z"
+    description: Helm chart for managing NFS-Ganesha
+    digest: dd8a2ee9343e60c87cc6f52292fbb1da1e674f49ece8eb471c49b4512176fae8
+    home: https://github.com/devpro/helm-charts/tree/main/charts/nfs-ganesha
+    maintainers:
+    - email: bertrand@devpro.fr
+      name: devpro
+    name: nfs-ganesha
+    type: application
+    urls:
+    - https://github.com/devpro/helm-charts/releases/download/nfs-ganesha-0.1.2/nfs-ganesha-0.1.2.tgz
+    version: 0.1.2
+  - apiVersion: v2
+    appVersion: 1.0.0
     created: "2025-08-04T09:43:20.139297937Z"
     description: Helm chart for managing NFS-Ganesha
     digest: ae6a3166856d9c5cef22e815bda2ebc0a1785f1b67ba9b3b91f867546fd9c97f
@@ -491,6 +784,27 @@ entries:
     - https://github.com/devpro/helm-charts/releases/download/nfs-ganesha-0.1.1/nfs-ganesha-0.1.1.tgz
     version: 0.1.1
   outscale:
+  - apiVersion: v2
+    appVersion: 0.1.0
+    created: "2026-12-19T20:33:32.46185137Z"
+    dependencies:
+    - name: osc-cloud-controller-manager
+      repository: oci://registry-1.docker.io/outscalehelm
+      version: 0.2.0
+    - name: osc-bsu-csi-driver
+      repository: oci://registry-1.docker.io/outscalehelm
+      version: 1.2.1
+    description: Helm chart for managing Outscale Cloud
+    digest: c610197e44084562f5e4a9dd34cef029c294ca600054496e3350e0dad6374f2f
+    home: https://github.com/devpro/helm-charts/tree/main/charts/outscale
+    maintainers:
+    - email: bertrand@devpro.fr
+      name: devpro
+    name: outscale
+    type: application
+    urls:
+    - https://github.com/devpro/helm-charts/releases/download/outscale-0.1.1/outscale-0.1.1.tgz
+    version: 0.1.1
   - apiVersion: v2
     appVersion: 0.1.0
     created: "2026-10-29T10:55:44.470190285+01:00"
@@ -513,6 +827,23 @@ entries:
     - https://github.com/devpro/helm-charts/releases/download/outscale-0.1.0/outscale-0.1.0.tgz
     version: 0.1.0
   rancher-cluster-templates:
+  - annotations:
+      catalog.cattle.io/namespace: fleet-default
+      catalog.cattle.io/type: cluster-template
+    apiVersion: v2
+    appVersion: 0.1.0
+    created: "2026-12-19T20:33:32.680763816Z"
+    description: Helm chart for managing Rancher cluster templates
+    digest: accdf55c439aac406884a81db7e9b77e44fc1bf8e5324190112a4c7b90ee66b2
+    home: https://github.com/devpro/helm-charts/tree/main/charts/rancher-cluster-templates
+    maintainers:
+    - email: bertrand@devpro.fr
+      name: devpro
+    name: rancher-cluster-templates
+    type: application
+    urls:
+    - https://github.com/devpro/helm-charts/releases/download/rancher-cluster-templates-0.1.8/rancher-cluster-templates-0.1.8.tgz
+    version: 0.1.8
   - annotations:
       catalog.cattle.io/namespace: fleet-default
       catalog.cattle.io/type: cluster-template
@@ -548,6 +879,34 @@ entries:
     - https://github.com/devpro/helm-charts/releases/download/rancher-cluster-templates-0.1.6/rancher-cluster-templates-0.1.6.tgz
     version: 0.1.6
   sidelab:
+  - apiVersion: v2
+    appVersion: 0.1.0
+    created: "2026-12-19T20:33:32.933236272Z"
+    dependencies:
+    - alias: mongodb
+      condition: mongodb.enabled
+      name: mongodb
+      repository: https://charts.bitnami.com/bitnami
+      version: 19.1.24
+    description: 'Self-hosted interactive lab platform. Deploys the Sidelab launcher,
+      which manages lab sessions as ephemeral Kubernetes Pods inside tenant-scoped
+      namespaces. '
+    digest: b902beddfb445ddf40aae21cb99cf954d2afe8f230edbd36c8cd1fbcb7f6df92
+    home: https://github.com/devpro/helm-charts
+    keywords:
+    - sidelab
+    - labs
+    - training
+    maintainers:
+    - email: bertrand@devpro.fr
+      name: devpro
+    name: sidelab
+    sources:
+    - https://github.com/devpro/helm-charts
+    type: application
+    urls:
+    - https://github.com/devpro/helm-charts/releases/download/sidelab-0.1.13/sidelab-0.1.13.tgz
+    version: 0.1.13
   - apiVersion: v2
     appVersion: 0.1.0
     created: "2026-11-20T23:13:37.355853406Z"
@@ -634,6 +993,31 @@ entries:
     version: 0.1.6
   terraform-backend-mongodb:
   - apiVersion: v2
+    appVersion: 1.3.2
+    created: "2026-12-19T20:33:33.236737234Z"
+    dependencies:
+    - alias: mongodb
+      condition: mongodb.enabled
+      name: mongodb
+      repository: https://charts.bitnami.com/bitnami
+      version: 18.1.10
+    description: Helm chart for Terraform Backend MongoDB
+    digest: bced1652e3b62bf36df840cb5d6b246bd512406594377e05c4e99b0bbde38da8
+    home: https://github.com/devpro/terraform-backend-mongodb
+    keywords:
+    - terraform
+    - mongodb
+    maintainers:
+    - email: bertrand@devpro.fr
+      name: devpro
+    name: terraform-backend-mongodb
+    sources:
+    - https://github.com/devpro/terraform-backend-mongodb
+    type: application
+    urls:
+    - https://github.com/devpro/helm-charts/releases/download/terraform-backend-mongodb-0.3.5/terraform-backend-mongodb-0.3.5.tgz
+    version: 0.3.5
+  - apiVersion: v2
     appVersion: 1.3.0
     created: "2026-11-20T23:13:37.586808173Z"
     dependencies:
@@ -711,6 +1095,25 @@ entries:
   tinyfilemanager:
   - apiVersion: v2
     appVersion: 2.4.6
+    created: "2026-12-19T20:33:33.441114273Z"
+    description: Tiny File Manager, intentionally vulnerable by default for security
+      workshops
+    digest: 8961812d31fa1311e846304e983f431a9729cea1ef1de2a0a1861859faf73b8d
+    keywords:
+    - security
+    - vulnerable
+    - workshop
+    - owasp
+    maintainers:
+    - email: bertrand@devpro.fr
+      name: devpro
+    name: tinyfilemanager
+    type: application
+    urls:
+    - https://github.com/devpro/helm-charts/releases/download/tinyfilemanager-1.0.4/tinyfilemanager-1.0.4.tgz
+    version: 1.0.4
+  - apiVersion: v2
+    appVersion: 2.4.6
     created: "2026-10-29T10:42:52.017423653Z"
     description: Tiny File Manager - intentionally vulnerable by default for security
       workshops
@@ -748,6 +1151,25 @@ entries:
     - https://github.com/devpro/helm-charts/releases/download/tinyfilemanager-1.0.2/tinyfilemanager-1.0.2.tgz
     version: 1.0.2
   todoblazor:
+  - apiVersion: v2
+    appVersion: 1.1.1
+    created: "2026-12-19T20:33:33.668279852Z"
+    dependencies:
+    - alias: mongodb
+      condition: mongodb.enabled
+      name: mongodb
+      repository: https://charts.bitnami.com/bitnami
+      version: 18.6.16
+    description: Helm chart for Todo Blazor web application
+    digest: afe889b377c9deb9409d3af517b940e8e7a9e9a0e3d3a8b9569ea4c6cb712afe
+    maintainers:
+    - email: bertrand@devpro.fr
+      name: devpro
+    name: todoblazor
+    type: application
+    urls:
+    - https://github.com/devpro/helm-charts/releases/download/todoblazor-0.1.6/todoblazor-0.1.6.tgz
+    version: 0.1.6
   - apiVersion: v2
     appVersion: 1.0.0
     created: "2026-10-29T10:42:52.260860435Z"
@@ -789,6 +1211,24 @@ entries:
   trackboard:
   - apiVersion: v2
     appVersion: 0.1.0
+    created: "2026-12-19T20:33:33.892791045Z"
+    description: Trackboard web application
+    digest: 0494184d7ddbb3335afea7c35a95e99be7971dab84032ee0d5c4258e5d1359a8
+    keywords:
+    - event
+    - ctf
+    - dashboard
+    - live
+    maintainers:
+    - email: bertrand@devpro.fr
+      name: devpro
+    name: trackboard
+    type: application
+    urls:
+    - https://github.com/devpro/helm-charts/releases/download/trackboard-0.1.2/trackboard-0.1.2.tgz
+    version: 0.1.2
+  - apiVersion: v2
+    appVersion: 0.1.0
     created: "2026-10-29T10:42:52.490771645Z"
     description: Trackboard web application
     digest: db1266a9992002814be66ab8a532477c750413b8baf07ebfd89c096b3ba4a2b5
@@ -824,6 +1264,24 @@ entries:
     - https://github.com/devpro/helm-charts/releases/download/trackboard-0.1.0/trackboard-0.1.0.tgz
     version: 0.1.0
   webgoat:
+  - apiVersion: v2
+    appVersion: "2026.5"
+    created: "2026-12-19T20:33:34.12161216Z"
+    description: OWASP WebGoat, an intentionally vulnerable Java/Spring app for security
+      workshops
+    digest: 2481db609bd790f7a4350b907573271baf6109781349432e6c73ea6007603c94
+    keywords:
+    - security
+    - vulnerable
+    - workshop
+    - owasp
+    maintainers:
+    - name: workshop
+    name: webgoat
+    type: application
+    urls:
+    - https://github.com/devpro/helm-charts/releases/download/webgoat-1.0.2/webgoat-1.0.2.tgz
+    version: 1.0.2
   - apiVersion: v2
     appVersion: "2023.8"
     created: "2026-10-29T10:42:52.712457713Z"
@@ -863,6 +1321,23 @@ entries:
   wordpress:
   - apiVersion: v2
     appVersion: 6.4.3
+    created: "2026-12-19T20:33:34.365391693Z"
+    dependencies:
+    - name: wordpress
+      repository: https://charts.bitnami.com/bitnami
+      version: 19.2.5
+    description: Helm chart for managing WordPress
+    digest: 84fb3e9f6ed5838c43bd1bbd62a4af6c0eb7a1ae03ff985b878034396195e661
+    maintainers:
+    - email: bertrand@devpro.fr
+      name: devpro
+    name: wordpress
+    type: application
+    urls:
+    - https://github.com/devpro/helm-charts/releases/download/wordpress-0.2.1/wordpress-0.2.1.tgz
+    version: 0.2.1
+  - apiVersion: v2
+    appVersion: 6.4.3
     created: "2026-10-29T10:55:44.976839442+01:00"
     dependencies:
     - name: wordpress
@@ -878,4 +1353,4 @@ entries:
     urls:
     - https://github.com/devpro/helm-charts/releases/download/wordpress-0.2.0/wordpress-0.2.0.tgz
     version: 0.2.0
-generated: "2026-11-20T23:13:37.586847782Z"
+generated: "2026-12-19T20:33:34.365466384Z"
