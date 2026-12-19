@@ -10,6 +10,10 @@ metadata:
   labels:
     app: {{ .name }}
     app.kubernetes.io/name: {{ .name }}
+  {{- if or (eq .name $.Values.adapter.name) (eq .name $.Values.data.name) }}
+  annotations:
+    {{- include "salesportal.apiKeyLinterAnnotations" $ | nindent 4 }}
+  {{- end }}
 spec:
   replicas: {{ .replicaCount }}
   strategy:

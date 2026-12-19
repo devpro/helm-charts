@@ -13,3 +13,10 @@ valueFrom:
     key: apiKey
   {{- end }}
 {{- end }}
+
+{{/*
+silences the Secret check of kube-linter on the two APIs only, because they read their settings from environment variables and not from mounted files
+*/}}
+{{- define "salesportal.apiKeyLinterAnnotations" -}}
+ignore-check.kube-linter.io/read-secret-from-env-var: "The application reads its settings from environment variables."
+{{- end }}

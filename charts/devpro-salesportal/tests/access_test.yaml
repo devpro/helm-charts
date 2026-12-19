@@ -100,3 +100,15 @@ tests:
           content:
             name: ASPNETCORE_FORWARDEDHEADERS_ENABLED
             value: "true"
+  - it: tells kube-linter why the APIs read the key from an environment variable
+    template: deployment.yaml
+    asserts:
+      - documentIndex: 0
+        notExists:
+          path: metadata.annotations
+      - documentIndex: 1
+        exists:
+          path: metadata.annotations["ignore-check.kube-linter.io/read-secret-from-env-var"]
+      - documentIndex: 2
+        exists:
+          path: metadata.annotations["ignore-check.kube-linter.io/read-secret-from-env-var"]
