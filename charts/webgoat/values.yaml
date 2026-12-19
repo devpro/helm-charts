@@ -3,7 +3,7 @@ replicaCount: 1
 webgoat:
   image:
     repository: webgoat/webgoat
-    tag: "v2025.3"
+    tag: "v2026.5"
     pullPolicy: IfNotPresent
 
 service:

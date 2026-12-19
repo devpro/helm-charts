@@ -251,7 +251,7 @@ fails the render with a clear message, instead of letting a Pod fail at start
 {{- fail "image.repository is required." }}
 {{- end }}
 {{- if not .Values.image.tag }}
-{{- fail "image.tag is required: the Liveship image is private, so the chart has no default tag." }}
+{{- fail "image.tag is required." }}
 {{- end }}
 {{- $type := .Values.database.type }}
 {{- if not (has $type (list "mongodb" "sqlite")) }}

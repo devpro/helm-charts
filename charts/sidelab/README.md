@@ -8,7 +8,9 @@ This Helm chart deploys Sidelab, a self-hosted interactive lab platform.
 helm repo add devpro https://devpro.github.io/helm-charts
 helm repo update
 helm upgrade --install sidelab devpro/sidelab \
-  --set image.repository=<registry>/sidelab-launcher \
+  --set image.repository=<launcher-repository> \
+  --set image.tag=<tag> \
+  --set launcher.labImage=<lab-repository>:<tag> \
   --namespace sidelab --create-namespace
 ```
 
@@ -33,5 +35,5 @@ kubectl delete namespace sidelab
 
 ## Fallstar
 
-`fallstar.yaml` describes the choices of a deployment (database, secrets, lab access, TLS) and the values each one implies, for [Fallstar](https://github.com/devpro/fallstar).
+`fallstar.yaml` describes the choices of a deployment (database, secrets, lab access, TLS) and the values each one implies, for Fallstar.
 To show the chart with these choices in the Fallstar store, add this Helm repository as a recipe source.

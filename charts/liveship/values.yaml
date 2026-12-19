@@ -1,15 +1,15 @@
 image:
-  # needs imagePullSecrets, because the package is private on GitHub Container Registry
-  repository: ghcr.io/devpro/liveship
+  # -- must name the repository of the image
+  repository:
   pullPolicy: IfNotPresent
-  # -- must be set: the image is private, so the chart has no default tag
+  # -- must name a tag of the image
   tag: ""
 
-# -- holds the pull credentials, a token with read:packages, without which the pull fails with ImagePullBackOff, e.g.:
-#   kubectl create secret docker-registry ghcr-pull \
-#     --docker-server=ghcr.io --docker-username=<user> --docker-password=<PAT>
+# -- holds the pull credentials, without which the pull of a private image fails with ImagePullBackOff, e.g.:
+#   kubectl create secret docker-registry registry-pull \
+#     --docker-server=<registry> --docker-username=<user> --docker-password=<token>
 imagePullSecrets: []
-  # - name: ghcr-pull
+  # - name: registry-pull
 
 nameOverride: ""
 fullnameOverride: ""

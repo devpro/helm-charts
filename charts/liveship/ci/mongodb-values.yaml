@@ -1,4 +1,5 @@
 image:
+  repository: ci-dummy-registry/app
   tag: ci
 database:
   type: mongodb

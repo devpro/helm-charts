@@ -8,6 +8,7 @@ templates:
 release:
   name: ls
 set:
+  image.repository: registry.example.com/app
   image.tag: "1.0.1"
 tests:
   - it: sets DB_TYPE and SQLITE_PATH in the server and worker containers

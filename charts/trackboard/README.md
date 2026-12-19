@@ -1,6 +1,6 @@
 # Trackboard Helm Chart
 
-This Helm chart deploys [Trackboard Web Application](https://github.com/devpro/container-images/tree/main/src/trackboard), for container security workshops.
+This Helm chart deploys Trackboard Web Application, for container security workshops.
 
 ## Quick Start
 
@@ -12,6 +12,7 @@ helm repo update
 ```
 
 Create the `values.yaml` file to override [default values](values.yaml).
+It must set `image.repository` and `image.tag`, which have no default.
 
 Install the chart:
 

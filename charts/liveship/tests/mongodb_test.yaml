@@ -9,6 +9,7 @@ release:
   name: lm
   namespace: apps
 set:
+  image.repository: registry.example.com/app
   image.tag: "1.0.1"
   database.type: mongodb
   database.mongodb.uri: mongodb://db:27017/?replicaSet=rs0

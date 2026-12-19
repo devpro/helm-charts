@@ -1,6 +1,6 @@
 # Fallstar Helm Chart
 
-This Helm chart deploys [Fallstar](https://github.com/devpro/fallstar), GitOps made easy.
+This Helm chart deploys Fallstar, GitOps made easy.
 
 ## Quick Start
 
@@ -8,14 +8,12 @@ This Helm chart deploys [Fallstar](https://github.com/devpro/fallstar), GitOps m
 helm repo add devpro https://devpro.github.io/helm-charts
 helm repo update
 helm upgrade --install fallstar devpro/fallstar \
-  --set image.repository=<registry>/fallstar \
+  --set image.repository=<repository> \
   --set image.tag=<tag> \
   --namespace fallstar --create-namespace
 ```
 
-The image is built from the `Dockerfile` of the Fallstar repository.
-`ghcr.io/devpro/fallstar` is private, so `imagePullSecrets` must name a Secret of type `kubernetes.io/dockerconfigjson`.
-This Secret holds a token with `read:packages`.
+A private registry needs a Secret of type `kubernetes.io/dockerconfigjson`, named in `imagePullSecrets`.
 
 > **Tip:** Every option is documented in [values.yaml](values.yaml).
 
@@ -38,5 +36,5 @@ kubectl delete namespace fallstar
 
 ## Fallstar
 
-`fallstar.yaml` describes the choices of a deployment (database, secrets, image pull, TLS) and the values each one implies, for [Fallstar](https://github.com/devpro/fallstar) itself.
+`fallstar.yaml` describes the choices of a deployment (database, secrets, image pull, TLS) and the values each one implies, for Fallstar itself.
 To show the chart with these choices in the Fallstar store, add this Helm repository as a recipe source.

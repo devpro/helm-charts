@@ -13,7 +13,7 @@ dvwa:
 
 # runs as a sidecar of DVWA
 mariadb:
-  image: mariadb:12.2
+  image: mariadb:12.3
   rootPassword: dvwa
   database: dvwa
   username: dvwa

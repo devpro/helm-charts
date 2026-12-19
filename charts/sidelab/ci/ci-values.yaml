@@ -1,2 +1,6 @@
 image:
   repository: ci-dummy-registry/app
+  tag: ci
+
+launcher:
+  labImage: ci-dummy-registry/lab:ci

@@ -1,5 +1,4 @@
 # tells Fallstar the choices a Fallstar deployment makes, and the values each one implies.
-# Format: https://github.com/devpro/fallstar/blob/main/docs/sources.md
 title: Fallstar
 description: GitOps made easy, a catalog of recipes rendered into Flux, Argo CD or Fleet manifests on git branches.
 category: application
@@ -14,9 +13,12 @@ options:
     type: string
     default: fallstar.${{ cluster.domain }}
     value: ingress.host
+  - key: repository
+    title: Image repository
+    type: string
+    value: image.repository
   - key: tag
     title: Image tag
-    description: A pkg.yml run of the Fallstar repository, 1.0.<run_id>.
     type: string
     value: image.tag
   - key: privateImages
@@ -69,8 +71,6 @@ options:
     bind: { chart: fallstar, path: [values, ingress, annotations, cert-manager.io/cluster-issuer] }
 
 values:
-  image:
-    repository: ghcr.io/devpro/fallstar
   ingress:
     enabled: true
     tls:
@@ -205,7 +205,7 @@ secrets:
   - { name: fallstar-admin-password, description: Password of the admin account., when: { secretsManaged: true }, target: { secret: fallstar-auth, key: ADMIN_PASSWORD, namespace: fallstar } }
   - { name: fallstar-mongodb-url, description: "MongoDB connection string, mongodb+srv://<user>:<password>@<host>/fallstar.", when: { secretsManaged: true, equals: { database: mongo } }, target: { secret: fallstar-db, key: DB_URL, namespace: fallstar } }
   - { name: ghcr-username, description: GitHub user pulling the private image., when: { secretStore: true, option: privateImages } }
-  - { name: ghcr-token, description: "GitHub token with read:packages on ghcr.io/devpro.", when: { secretStore: true, option: privateImages } }
+  - { name: ghcr-token, description: "GitHub token with read:packages.", when: { secretStore: true, option: privateImages } }
 
 warnings:
   - when: { secretsManaged: false, equals: { database: mongo } }

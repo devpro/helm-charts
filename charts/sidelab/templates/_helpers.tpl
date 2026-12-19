@@ -78,7 +78,7 @@ names the ConfigMap with the Ingress template of lab sessions
 {{- end }}
 
 {{- define "sidelab.imageTag" -}}
-{{- .Values.image.tag | default .Chart.AppVersion }}
+{{- .Values.image.tag }}
 {{- end }}
 
 {{/*
@@ -193,6 +193,12 @@ fails the render with a clear message, instead of letting a Pod fail at start
 {{- define "sidelab.validateValues" -}}
 {{- if not .Values.image.repository }}
 {{- fail "image.repository is required." }}
+{{- end }}
+{{- if not .Values.image.tag }}
+{{- fail "image.tag is required." }}
+{{- end }}
+{{- if not .Values.launcher.labImage }}
+{{- fail "launcher.labImage is required." }}
 {{- end }}
 {{- if and (eq .Values.database.backend "mongo") (not .Values.database.mongo.url) (not .Values.database.mongo.existingSecret) (not .Values.mongodb.enabled) }}
 {{- fail "database.backend=mongo needs one of: database.mongo.url, database.mongo.existingSecret, or mongodb.enabled=true." }}

@@ -5,7 +5,9 @@ templates:
   - configmap.yaml
   - secret.yaml
 set:
-  image.repository: registry.example.com/sidelab-launcher
+  image.repository: registry.example.com/app
+  image.tag: "1.0.1"
+  launcher.labImage: registry.example.com/lab:1.0.1
 release:
   name: sidelab
 tests:

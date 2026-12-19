@@ -13,7 +13,7 @@ keywords:
   - terraform
 home: https://github.com/devpro/helm-charts
 sources:
-  - https://github.com/devpro/liveship
+  - https://github.com/devpro/helm-charts
 dependencies:
   - name: mongodb
     version: 18.6.16   # MongoDB 8.2.6

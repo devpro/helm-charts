@@ -1,6 +1,6 @@
 name: game-2048
 image: devprofr/game-2048
-tag: "1.0.8328752292"
+tag: "1.0.50504952896"
 replicaCount: 1
 port: 80
 # -- matches the port of the image, above 1023 because nginx runs as a user without the right to bind a lower one

@@ -8,7 +8,7 @@ blazorapp:
   healthEndpoint: /healthz
   tls:
     secretName: keeptrack-blazorapp-tls
-  tag: 2.4.40771568745  # https://hub.docker.com/r/devprofr/keeptrack-blazorapp/tags
+  tag: 2.4.50501649772  # https://hub.docker.com/r/devprofr/keeptrack-blazorapp/tags
   replicaCount: 1
   resources: {}
     # limits:
@@ -46,7 +46,7 @@ webapi:
     secretName: keeptrack-webapi-tls
   host: ""
   replicaCount: 1
-  tag: 2.4.40771568745  # https://hub.docker.com/r/devprofr/keeptrack-webapi/tags
+  tag: 2.4.50501649772  # https://hub.docker.com/r/devprofr/keeptrack-webapi/tags
   resources: {}
   extraEnv: []
   additionalPodLabels: {}

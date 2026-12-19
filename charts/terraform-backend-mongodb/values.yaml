@@ -4,8 +4,8 @@ webapi:
   name: tfbackend
   image: docker.io/devprofr/terraform-backend-mongodb
   # ref. https://hub.docker.com/r/devprofr/terraform-backend-mongodb/tags
-  # comes from the pipeline run of application version 1.3.0 (appVersion in Chart.yaml), because a floating tag such as latest does not suit production
-  tag: "1.3.36770971345"
+  # comes from the pipeline run of application version 1.3.2 (appVersion in Chart.yaml), because a floating tag such as latest does not suit production
+  tag: "1.3.48189314580"
   replicaCount: 1
   port: 80
   containerPort: 8080

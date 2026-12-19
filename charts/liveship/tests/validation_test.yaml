@@ -3,6 +3,7 @@ suite: values validation
 templates:
   - secret.yaml
 set:
+  image.repository: registry.example.com/app
   image.tag: "1.0.1"
 tests:
   - it: renders with sqlite by default
@@ -14,13 +15,19 @@ tests:
     asserts:
       - failedTemplate:
           errorMessage: database.type (DB_TYPE) must be "mongodb" or "sqlite", not "mongo".
-  - it: requires the image tag, the image being private
+  - it: requires the image tag
     set:
       database.type: sqlite
       image.tag: ""
     asserts:
       - failedTemplate:
-          errorMessage: "image.tag is required: the Liveship image is private, so the chart has no default tag."
+          errorMessage: image.tag is required.
+  - it: requires the image repository
+    set:
+      image.repository: ""
+    asserts:
+      - failedTemplate:
+          errorMessage: image.repository is required.
   - it: refuses mongodb without MONGODB_URI
     set:
       database.type: mongodb

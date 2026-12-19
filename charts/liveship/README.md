@@ -1,17 +1,17 @@
 # Liveship Helm Chart
 
-This Helm chart deploys [Liveship](https://github.com/devpro/liveship), one platform for the infrastructure, the security posture and the code of an organization.
+This Helm chart deploys Liveship, one platform for the infrastructure, the security posture and the code of an organization.
 It runs the server and its background worker.
 `values.yaml` documents every option.
 
 ## Requirements
 
-The `ghcr.io/devpro/liveship` image is private.
-The values must set `image.tag`, which has no default, and name a pull Secret in `imagePullSecrets`, here `ghcr-pull`:
+The values must set `image.repository` and `image.tag`, which have no default.
+A private registry needs a pull Secret, named in `imagePullSecrets`, here `registry-pull`:
 
 ```bash
-kubectl create secret docker-registry ghcr-pull -n liveship \
-  --docker-server=ghcr.io --docker-username=<github-user> --docker-password=<token-with-read:packages>
+kubectl create secret docker-registry registry-pull -n liveship \
+  --docker-server=<registry> --docker-username=<user> --docker-password=<token>
 ```
 
 ## Database

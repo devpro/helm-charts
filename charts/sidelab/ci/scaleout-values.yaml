@@ -2,6 +2,7 @@
 # It guards the RollingUpdate branch of the Deployment strategy and the replica validation in _helpers.tpl.
 image:
   repository: ci-dummy-registry/app
+  tag: ci
 
 replicaCount: 3
 
@@ -20,6 +21,7 @@ domain: ci.example.com
 ingress:
   enabled: true
 launcher:
+  labImage: ci-dummy-registry/lab:ci
   labAccess: ingress
 
 extraEnv:

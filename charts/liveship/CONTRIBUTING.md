@@ -41,29 +41,31 @@ untt .
 
 ## Validate on a local cluster
 
-The image is private, so create the pull Secret first:
+Create the pull Secret of the registry first:
 
 ```bash
-kubectl create secret docker-registry ghcr-pull -n liveship \
-  --docker-server=ghcr.io --docker-username=<github-user> --docker-password=<PAT-with-read:packages>
+kubectl create secret docker-registry registry-pull -n liveship \
+  --docker-server=<registry> --docker-username=<user> --docker-password=<token>
 ```
 
 Create a minimal `values.mine.yaml` file, on SQLite:
 
 ```yaml
 image:
+  repository: <repository>
   tag: <tag>
 imagePullSecrets:
-  - name: ghcr-pull
+  - name: registry-pull
 ```
 
 Or on the bundled MongoDB replica set:
 
 ```yaml
 image:
+  repository: <repository>
   tag: <tag>
 imagePullSecrets:
-  - name: ghcr-pull
+  - name: registry-pull
 database:
   type: mongodb
 mongodb:

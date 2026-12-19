@@ -5,7 +5,7 @@ image:
   # -- must name the repository of the launcher image
   repository:
   pullPolicy: IfNotPresent
-  # -- defaults to the appVersion of the chart
+  # -- must name a tag of the launcher image
   tag: ""
 
 imagePullSecrets: []
@@ -84,7 +84,8 @@ persistence:
 launcher:
   backend: "kubernetes"
 
-  labImage: "ghcr.io/devpro/sidelab-app:latest"
+  # -- must name the image of the lab sessions, with its tag
+  labImage: ""
   labImagePullPolicy: "IfNotPresent"
 
   # -- sets the default duration of a session, in minutes

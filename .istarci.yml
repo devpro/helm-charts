@@ -2,9 +2,5 @@ runner:
   images:
     # provides the system libraries that Chromium loads, which the default image lacks
     docs: ghcr.io/devpro/ubuntu-node-playwright:latest
-
-workflow:
-  skipJobs:
-    # runs on GitHub only, on a runner thrown away after the job
-    # note: ct install runs a kind node, a privileged container, on the Docker of the machine
-    - charts-install
+  # gives ct install the Docker of the machine, because kind cannot create a cluster in a rootless daemon
+  docker: [charts-install]

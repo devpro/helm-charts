@@ -81,7 +81,7 @@ legacy:
   host: legacy.random.ecorp.demo
   name: ecorp-legacy
   image: docker.io/devprofr/winsamplenet48mvcwebapp
-  tag: 1.0.12886370230
+  tag: 1.0.12908646787
   replicaCount: 1
   healthEndpoint: /
   livenessProbeConfig:

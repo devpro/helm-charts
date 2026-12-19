@@ -1,5 +1,4 @@
 # tells Fallstar the choices a Sidelab deployment makes, and the values each one implies.
-# Format: https://github.com/devpro/fallstar/blob/main/docs/sources.md
 title: Sidelab
 description: Interactive lab platform, one pod per lab session, each published on its own hostname.
 category: application
@@ -15,9 +14,16 @@ options:
     type: string
     default: ${{ cluster.domain }}
     value: domain
+  - key: repository
+    title: Launcher image repository
+    type: string
+    value: image.repository
+  - key: labRepository
+    title: Lab image repository
+    type: string
   - key: tag
     title: Image tag
-    description: The same pkg.yml run for the launcher and the lab image, <major.minor>.<run_id>.
+    description: The same tag for the launcher and the lab image.
     type: string
     value: image.tag
   - key: privateImages
@@ -134,10 +140,8 @@ options:
     value: launcher.sessionMaxDuration
 
 values:
-  image:
-    repository: ghcr.io/devpro/sidelab-launcher
   launcher:
-    labImage: ghcr.io/devpro/sidelab-app:${{ options.tag }}
+    labImage: ${{ options.labRepository }}:${{ options.tag }}
 
 patches:
   - when: { secretsManaged: true }
@@ -526,7 +530,7 @@ secrets:
   - { name: sidelab-mongodb-root-password, description: Root password of the bundled MongoDB., when: { secretsManaged: true, equals: { database: mongo-bundled } }, target: { secret: sidelab-db, key: mongodb-root-password, namespace: sidelab } }
   - { name: sidelab-mongodb-url, description: "mongodb://root:<root-password>@sidelab-mongodb:27017/sidelab?authSource=admin, with the root password above.", when: { secretsManaged: true, secretStore: false, equals: { database: mongo-bundled } }, target: { secret: sidelab-db, key: DB_URL, namespace: sidelab } }
   - { name: ghcr-username, description: GitHub user pulling the private images., when: { secretStore: true, option: privateImages } }
-  - { name: ghcr-token, description: "GitHub token with read:packages on ghcr.io/devpro.", when: { secretStore: true, option: privateImages } }
+  - { name: ghcr-token, description: "GitHub token with read:packages.", when: { secretStore: true, option: privateImages } }
   - { name: sidelab-oidc-client-secret, description: Secret of the sidelab client at Keycloak., generate: hex32, when: { secretsManaged: true, equals: { labAccess: ingress, signIn: keycloak } }, target: { secret: sidelab-auth, key: OIDC_CLIENT_SECRET, namespace: sidelab } }
 
 warnings:

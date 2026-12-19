@@ -2,7 +2,7 @@ image:
   # -- must name the repository of the server image
   repository:
   pullPolicy: IfNotPresent
-  # -- must name a tag of the server image, 1.0.<run_id> from a pkg.yml run of the Fallstar repository
+  # -- must name a tag of the server image
   tag: ""
 
 imagePullSecrets: []
