@@ -103,13 +103,22 @@ jobs:
         uses: devpro/github-workflow-parts/actions/chart-testing/setup@cab5721c896a7929bb84381a391df161e70facc9
       - name: Add dependency chart repositories
         run: ./scripts/add_helm_repo.sh
-      # uses an action of the workflow parts, because helm/kind-action is a JavaScript action, and a container image has neither kind nor kubectl
-      - name: Install kind and kubectl
-        uses: devpro/github-workflow-parts/actions/kind/setup@cab5721c896a7929bb84381a391df161e70facc9
-      # carries the run in the cluster name, so that two runs on one Docker daemon never share a cluster
-      - name: Create kind cluster
+      - name: Install k3d and kubectl
+        run: ./scripts/install_k3d.sh
+      # carries the run in the cluster name, so that two runs on one Docker daemon never share a cluster.
+      # Leaves out the load balancer, whose image no chart needs, and the k3s add-ons that a bare cluster lacks.
+      # Keeps the local-path storage, because charts need a default StorageClass.
+      - name: Create k3d cluster
         id: create-cluster
-        run: kind create cluster --name "ct-${GITHUB_RUN_ID}" --image kindest/node:v1.36.4@sha256:099e049362a1526b2db71494e1947aae99bd16290d7c895f2b7ea312e3cbfaed --wait 120s
+        run: |
+          k3d cluster create "ct-${GITHUB_RUN_ID}" \
+            --image rancher/k3s:v1.36.8-k3s1@sha256:be6b5f16c4979560eb7a6450470bff646e84e7c1f00d6cfc473c6c0894b2a834 \
+            --no-lb \
+            --api-port 127.0.0.1:random \
+            --k3s-arg '--disable=traefik@server:*' \
+            --k3s-arg '--disable=servicelb@server:*' \
+            --k3s-arg '--disable=metrics-server@server:*' \
+            --wait --timeout 120s
       - name: Install charts
         env:
           # excludes the charts that cannot become ready on a bare cluster, here and not in ct.yaml, so that ct lint still covers them.
@@ -117,11 +126,13 @@ jobs:
           # Cloud providers and storage drivers: azure-storage, outscale.
           # Private images, which the cluster cannot pull: fallstar, liveship, sidelab, trackboard.
           # Default images no longer published: wordpress.
+          # Image too old to run, last published in 2017: nfs-ganesha.
           EXCLUDED_CHARTS: >-
             capi-templates,gitops-bootstrap,letsencrypt,rancher-cluster-templates,
             azure-storage,outscale,
             fallstar,liveship,sidelab,trackboard,
-            wordpress
+            wordpress,
+            nfs-ganesha
           # installs the charts side by side on the one cluster, each in a release and a namespace of its own
           PARALLEL_INSTALLS: "3"
           CHANGED_CHARTS: ${{ needs.charts.outputs.changed-charts }}
@@ -154,7 +165,7 @@ jobs:
             echo "::error::Charts that did not install: $(tr '\n' ' ' < "$logs/failed")"
             exit 1
           fi
-      # deletes only a cluster this run created, because a failure before it leaves neither kind nor a cluster
-      - name: Delete kind cluster
+      # deletes only a cluster this run created, because a failure before it leaves neither k3d nor a cluster
+      - name: Delete k3d cluster
         if: always() && steps.create-cluster.outcome != 'skipped' && steps.create-cluster.outcome != ''
-        run: kind delete cluster --name "ct-${GITHUB_RUN_ID}"
+        run: k3d cluster delete "ct-${GITHUB_RUN_ID}"

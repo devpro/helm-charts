@@ -2,5 +2,5 @@ runner:
   images:
     # provides the system libraries that Chromium loads, which the default image lacks
     docs: ghcr.io/devpro/ubuntu-node-playwright:latest
-  # gives ct install the Docker of the machine, because kind cannot create a cluster in a rootless daemon
+  # gives ct install the Docker of the machine, because k3d cannot create a cluster in a rootless daemon
   docker: [charts-install]
