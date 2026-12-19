@@ -4,5 +4,5 @@ helm:
   repo: https://devpro.github.io/helm-charts
   chart: sealed-secrets
   version: 0.1.2
-  # /!\ do not change this name so kubeseal works out of the box
+  # keeps the name that kubeseal looks for by default
   releaseName: sealed-secrets-controller

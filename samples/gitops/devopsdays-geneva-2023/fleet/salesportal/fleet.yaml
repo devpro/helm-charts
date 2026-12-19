@@ -20,7 +20,7 @@ helm:
       className: nginx
 targetCustomizations:
   - name: demo
-    # TODO: update W.X.Y.Z to your external IP address (look at Ingress Controller)
+    # TODO: replace W.X.Y.Z with the external IP address of the Ingress Controller
     helm:
       values:
         front:

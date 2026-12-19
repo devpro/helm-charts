@@ -1,15 +1,22 @@
 {
   "devDependencies": {
-    "vitepress": "^1.6.3",
-    "vitepress-sidebar": "^1.33.0"
+    "@playwright/test": "^1.65.2",
+    "vitepress": "^1.6.4",
+    "vitepress-sidebar": "^1.41.0"
   },
   "scripts": {
     "build": "vitepress build docs",
     "docs:dev": "vitepress dev docs",
     "docs:build": "vitepress build docs",
-    "docs:preview": "vitepress preview docs"
+    "docs:preview": "vitepress preview docs",
+    "test": "npm run docs:build && node scripts/check_docs.mjs",
+    "test:e2e": "playwright test -c e2e"
   },
   "dependencies": {
-    "@catppuccin/vitepress": "^0.1.2"
+    "@catppuccin/vitepress": "^0.1.4"
+  },
+  "overrides": {
+    "glob": "^14.0.9",
+    "vite": "^6.4.6"
   }
 }

@@ -14,11 +14,11 @@ spec:
     matchLabels:
       app: {{ $fullname }}
       app.kubernetes.io/name: {{ $fullname }}
-  # egress stays open: the database and the OpenTelemetry collector can be anywhere
+  # leaves egress open, because the database and the OpenTelemetry collector can be anywhere
   policyTypes:
     - Ingress
   ingress:
-    # the ingress controller is the only caller, so the X-Forwarded-For the application trusts comes from it
+    # admits the ingress controller alone, so that the X-Forwarded-For the application trusts comes from it
     - from:
         - namespaceSelector:
             matchLabels:

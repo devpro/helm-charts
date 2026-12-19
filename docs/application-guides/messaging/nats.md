@@ -1,10 +1,10 @@
 # NATS
 
-Let's see how to run [nats.io](https://nats.io/) ([GitHub](https://github.com/nats-io)) in a Kubernetes cluster.
+This guide shows how to run [nats.io](https://nats.io/) ([GitHub](https://github.com/nats-io)) in a Kubernetes cluster.
 
 ## Configuration
 
-We'll use the [official Helm chart](https://github.com/nats-io/k8s) ([code](https://github.com/nats-io/k8s/tree/main/helm/charts/nats)):
+This guide uses the [official Helm chart](https://github.com/nats-io/k8s) ([code](https://github.com/nats-io/k8s/tree/main/helm/charts/nats)):
 
 - [values.yaml](https://github.com/nats-io/k8s/blob/main/helm/charts/nats/values.yaml)
 

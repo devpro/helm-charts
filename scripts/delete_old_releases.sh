@@ -1,7 +1,8 @@
 #!/bin/bash
-# Deletes the GitHub releases and tags of old chart versions, so that the chart repository only offers the versions still maintained.
+# deletes the GitHub releases and tags of old chart versions, so that the chart repository only offers the versions still maintained.
 # Each chart under charts keeps its latest tag, and a chart removed from charts loses all of its tags.
-# The tags to delete are listed, and only deleted with --apply, which then builds the index of the gh-pages branch again; tags given as arguments replace the computed list.
+# The tags to delete are listed, and only deleted with --apply, which then builds the index of the gh-pages branch again.
+# Tags given as arguments replace the computed list.
 # Usage: GITHUB_TOKEN=<token> scripts/delete_old_releases.sh [--apply] [tag...]
 
 set -euo pipefail
@@ -19,7 +20,7 @@ cd "$(dirname "${BASH_SOURCE[0]}")/.."
 if [[ $# -gt 0 ]]; then
   tags=("$@")
 else
-  # A tag is <chart>-<version>, and sort -V orders the versions of a chart from the oldest to the latest.
+  # relies on sort -V to order the versions of a chart from the oldest to the latest, a tag being <chart>-<version>
   mapfile -t tags < <(git ls-remote --tags --refs origin | sed 's#.*refs/tags/##' | sort -V | awk '
     {
       chart = $0
@@ -49,7 +50,7 @@ fi
 : "${GITHUB_TOKEN:?GITHUB_TOKEN must hold a token allowed to write the contents of ${repository}}"
 auth=(-H "Authorization: Bearer ${GITHUB_TOKEN}" -H "Accept: application/vnd.github+json")
 
-# The releases go first, as a release whose tag is deleted can no longer be found by its tag.
+# deletes the releases first, because a release whose tag is deleted can no longer be found by its tag
 deleted=()
 for tag in "${tags[@]}"; do
   release=$(curl -fsS "${auth[@]}" "${api}/releases/tags/${tag}" 2>/dev/null || true)
@@ -59,7 +60,7 @@ for tag in "${tags[@]}"; do
     continue
   fi
   curl -fsS -X DELETE "${auth[@]}" "${api}/releases/$(jq -r '.id' <<< "$release")"
-  # GitHub never lets the tag of an immutable release be created again, which only matters for a version to publish again.
+  # reports an immutable release, because GitHub never lets its tag be created again, which matters for a version to publish again
   if [[ "$(jq -r '.immutable' <<< "$release")" == true ]]; then
     echo "${tag}: immutable release deleted, its tag name is blocked for good"
   else
@@ -74,7 +75,7 @@ fi
 git push origin --delete "${deleted[@]}"
 git fetch origin --prune --prune-tags
 
-# The index is built again from the packages of the releases left, so that it offers no version whose download is gone.
+# builds the index again from the packages of the releases left, so that it offers no version whose download is gone
 work=$(mktemp -d)
 trap 'git worktree remove --force "${work}/pages" 2>/dev/null || true; rm -rf "$work"' EXIT
 for tag in $(git ls-remote --tags --refs origin | sed 's#.*refs/tags/##'); do

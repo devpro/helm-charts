@@ -2,9 +2,9 @@
 
 ## Stable repository
 
-[stable/drupal](https://github.com/helm/charts/tree/master/stable/drupal) refers to [bitnami chart](https://bitnami.com/stack/drupal/helm).
+[stable/drupal](https://github.com/helm/charts/tree/master/stable/drupal) refers to the [Bitnami chart](https://bitnami.com/stack/drupal/helm).
 
-Install with the default values (+ mandatory fields that are required):
+Install with the default values and the mandatory fields:
 
 ```bash
 helm install d8cluster stable/drupal \
@@ -18,14 +18,14 @@ Wait for the pods to be created:
 kubectl get pods
 ```
 
-You should be able to access your new Drupal installation through [drupal.local](http://drupal.local/) and log with username "user" and password given by:
+Open [drupal.local](http://drupal.local/) and log in as `user`, with the password given by:
 
 ```bash
 kubectl get secret --namespace default d8cluster-drupal -o jsonpath="{.data.drupal-password}" | base64 --decode
 ```
 
-If [drupal.local](http://drupal.local/) doesn't work, look at the services state and see if the public ip of the LoadBalancer is defined.
-If you're on MiniKube it may be undefined, in this case look at minikube services and open the link in the URL:
+If [drupal.local](http://drupal.local/) does not work, check that the LoadBalancer Service has a public IP address.
+On minikube this address can be missing, and the list of services gives the URL to open:
 
 ```bash
 minikube service d8cluster-drupal --url
@@ -33,7 +33,7 @@ minikube service d8cluster-drupal --url
 
 ## Additional reading
 
-- Article from Jeff Geerling on [Running Drupal in Kubernetes with Docker in production](https://www.jeffgeerling.com/blog/2019/running-drupal-kubernetes-docker-production) _April 12, 2019_
+- [Running Drupal in Kubernetes with Docker in production](https://www.jeffgeerling.com/blog/2019/running-drupal-kubernetes-docker-production), Jeff Geerling, April 12, 2019
 
 {/*
 

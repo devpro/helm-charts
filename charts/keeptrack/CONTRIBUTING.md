@@ -2,7 +2,7 @@
 
 ## Update chart dependencies
 
-1. Add Bitnami chart repository:
+1. Add the Bitnami chart repository:
 
     ```bash
     helm repo add bitnami https://charts.bitnami.com/bitnami
@@ -15,7 +15,7 @@
     helm search repo -l bitnami/mongodb --versions
     ```
 
-3. Edit manually `Chart.yaml` with the new version
+3. Set the new version in `Chart.yaml`.
 
 4. Update `Chart.lock`:
 
@@ -122,7 +122,7 @@ mongodb:
     existingSecret: keeptrack-mongodb
 ```
 
-Review the manifest:
+Review the generated manifest:
 
 ```bash
 helm template keeptrack . -f values.yaml -f values.mine.yaml --namespace demo --debug > temp.yaml
@@ -134,17 +134,17 @@ Install or update the application:
 helm upgrade --install keeptrack . -f values.yaml -f values.mine.yaml --namespace demo --create-namespace
 ```
 
-Check everything is ok:
+Check the result:
 
 ```bash
 kubectl get all -n demo
 ```
 
-Add `keeptrack.console.$SANDBOX_ID.instruqt.io` in the authorized domains in Firebase > (myproject) > Authentication > Settings.
+In Firebase, open the project, then **Authentication > Settings**, and add `keeptrack.console.$SANDBOX_ID.instruqt.io` to the authorized domains.
 
 Open the web application in a browser.
 
-At the end, clean everything:
+Clean up at the end:
 
 ```bash
 helm delete keeptrack -n demo

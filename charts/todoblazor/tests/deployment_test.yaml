@@ -1,0 +1,45 @@
+suite: deployment
+templates:
+  - deployment.yaml
+release:
+  name: todoblazor
+tests:
+  - it: turns HTTPS redirection off by default, because the application turns it on when the variable is missing
+    asserts:
+      - contains:
+          path: spec.template.spec.containers[0].env
+          content:
+            name: Features__IsHttpsRedirectionEnabled
+            value: "false"
+  - it: turns HTTPS redirection on when asked
+    set:
+      dotnet.httpsRedirectionEnabled: true
+    asserts:
+      - contains:
+          path: spec.template.spec.containers[0].env
+          content:
+            name: Features__IsHttpsRedirectionEnabled
+            value: "true"
+  - it: gives no administrator by default
+    asserts:
+      - notContains:
+          path: spec.template.spec.containers[0].env
+          content:
+            name: Admin__Emails__0
+          any: true
+  - it: gives each administrator email as an indexed variable, because the application reads the Admin:Emails list
+    set:
+      webapp.admin.emails:
+        - admin@example.com
+        - ops@example.com
+    asserts:
+      - contains:
+          path: spec.template.spec.containers[0].env
+          content:
+            name: Admin__Emails__0
+            value: admin@example.com
+      - contains:
+          path: spec.template.spec.containers[0].env
+          content:
+            name: Admin__Emails__1
+            value: ops@example.com

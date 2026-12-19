@@ -11,10 +11,10 @@ spec:
   {{- end }}
   strategy:
     {{- if include "fallstar.singleWriter" . }}
-    # The SQLite file or the volume belongs to one Pod, so the old Pod must be gone before the new one starts.
+    # stops the old Pod before the new one starts, because the SQLite file or the volume belongs to one Pod
     type: Recreate
     {{- else }}
-    # Nothing is local to a Pod: roll without downtime.
+    # rolls without downtime, because nothing is local to a Pod
     type: RollingUpdate
     {{- end }}
   selector:
@@ -25,14 +25,14 @@ spec:
       labels:
         {{- include "fallstar.selectorLabels" . | nindent 8 }}
       annotations:
-        # Environment variables are read at start, so an edited Secret needs a rollout.
+        # forces a rollout when the Secret changes, because environment variables are only read at container start
         checksum/secret: {{ include (print $.Template.BasePath "/secret.yaml") . | sha256sum }}
     spec:
       {{- with .Values.imagePullSecrets }}
       imagePullSecrets:
         {{- toYaml . | nindent 8 }}
       {{- end }}
-      # A Service named fallstar would inject FALLSTAR_PORT=tcp://..., which the server reads as its port.
+      # keeps a Service named fallstar from injecting FALLSTAR_PORT=tcp://..., which the server would read as its port
       enableServiceLinks: false
       automountServiceAccountToken: false
       {{- with .Values.podSecurityContext }}

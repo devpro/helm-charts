@@ -1,6 +1,8 @@
 image:
-  repository: ghcr.io/devpro/trackboard
-  tag: "1.0.0"
+  # -- must name the repository of the image
+  repository:
+  # -- must name a tag of the image
+  tag: ""
   pullPolicy: IfNotPresent
 
 imagePullSecrets: []

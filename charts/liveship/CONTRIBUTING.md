@@ -15,16 +15,17 @@ Look for existing versions:
 helm search repo -l mongodb --versions
 ```
 
-Manually edit `Chart.yaml` with the version.
+Set the new version in `Chart.yaml`.
 
-Update `Chart.lock` and fetch the archive into `charts/` (gitignored, rebuilt from `Chart.lock` by anyone who needs it):
+Update `Chart.lock` and download the archive into `charts/`, which git ignores:
 
 ```bash
 helm dependency update .
 ```
 
-Note: Bitnami's index currently redirects some downloads to `oci://registry-1.docker.io/bitnamicharts`, which can fail with a 401 for older versions.
-The same `mongodb-18.6.16.tgz` is used by the sidelab and keeptrack charts — copying it from a sibling `charts/` directory is a valid workaround as long as the version matches.
+> [!NOTE]
+> The Bitnami index redirects some downloads to `oci://registry-1.docker.io/bitnamicharts`, which can answer with a 401 for an old version.
+> The archive can then be copied from the `charts/` directory of another chart with the same MongoDB version, such as keeptrack.
 
 ## Review the generated manifest
 
@@ -32,33 +33,57 @@ The same `mongodb-18.6.16.tgz` is used by the sidelab and keeptrack charts — c
 helm template liveship . -f values.yaml -f values.mine.yaml --namespace liveship --debug > temp.yaml
 ```
 
-Useful sanity checks on the output: `helm template liveship .` with nothing set must fail fast asking for a database;
-`--set mongodb.enabled=true` alone must fail asking for `mongodb.auth.rootPassword`;
-`--set ingress.enabled=true` without a host, or an `auth.encryptionKey` that isn't 64 hex characters, must fail with a clear message rather than render something broken.
+Run the unit tests of `tests/`, which cover the combinations that the chart refuses and the manifests of each `DB_TYPE`:
+
+```bash
+untt .
+```
 
 ## Validate on a local cluster
 
-The image is private on GHCR for now — create the pull secret first:
+Create the pull Secret of the registry first:
 
 ```bash
-kubectl create secret docker-registry ghcr-pull -n liveship \
-  --docker-server=ghcr.io --docker-username=<github-user> --docker-password=<PAT-with-read:packages>
+kubectl create secret docker-registry registry-pull -n liveship \
+  --docker-server=<registry> --docker-username=<user> --docker-password=<token>
 ```
 
-Then a minimal `values.mine.yaml` for a demo install:
+Create a minimal `values.mine.yaml` file, on SQLite:
 
 ```yaml
+image:
+  repository: <repository>
+  tag: <tag>
 imagePullSecrets:
-  - name: ghcr-pull
+  - name: registry-pull
+```
+
+Or on the bundled MongoDB replica set:
+
+```yaml
+image:
+  repository: <repository>
+  tag: <tag>
+imagePullSecrets:
+  - name: registry-pull
+database:
+  type: mongodb
 mongodb:
   enabled: true
   auth:
     rootPassword: "change-me"
 ```
 
+Install the application:
+
 ```bash
 helm upgrade --install liveship . -f values.mine.yaml --namespace liveship --create-namespace
 ```
 
-Follow the printed NOTES.txt to seed the first admin user and port-forward to the app.
-Verify login works end-to-end (that exercises MongoDB, `NEXTAUTH_SECRET`, and `NEXTAUTH_URL` at once), then create a connection and re-open it after `kubectl rollout restart` (that exercises `ENCRYPTION_KEY` stability).
+Follow the install notes to create the first admin and to open the application.
+
+Check that:
+
+- The sign-in works, which covers the database, `NEXTAUTH_SECRET` and `NEXTAUTH_URL` at once.
+- The worker logs `lineage done`.
+- On SQLite, the data is still there after `kubectl delete pod`.

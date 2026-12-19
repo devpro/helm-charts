@@ -1,27 +1,27 @@
 # Azure Storage
 
-This Helm chart will install the Kubernetes objects to be able to use Azure storage, to be able to create persistent volume claims.
+This Helm chart installs the Kubernetes objects that persistent volume claims need to use Azure storage.
 
-💡 Kubernetes objects will be installed in `kube-system` namespace
+💡 The Kubernetes objects are installed in the `kube-system` namespace.
 
 ## What is installed
 
-* [Azure File Storage class (with RBAC)](https://github.com/kubernetes-sigs/azurefile-csi-driver/tree/master) ([docs](https://kubernetes.io/docs/concepts/storage/storage-classes/#azure-file))
-* [Azure CSI (Container Storage Interface) drivers](https://learn.microsoft.com/en-us/azure/aks/csi-storage-drivers)
-  * [Azure Disk CSI driver](https://github.com/kubernetes-sigs/azuredisk-csi-driver) ([Helm chart](https://github.com/kubernetes-sigs/azuredisk-csi-driver/tree/master/charts))
-    * [CSI driver example](https://github.com/kubernetes-sigs/azuredisk-csi-driver/blob/master/deploy/example/e2e_usage.md)
-  * [Azure Blob Storage CSI driver](https://github.com/kubernetes-sigs/blob-csi-driver) ([Helm chart](https://github.com/kubernetes-sigs/blob-csi-driver/tree/master/charts))
-    * [Blobfuse2 - A Microsoft supported Azure Storage FUSE driver](https://github.com/Azure/azure-storage-fuse)
+- [Azure File Storage class (with RBAC)](https://github.com/kubernetes-sigs/azurefile-csi-driver/tree/master) ([docs](https://kubernetes.io/docs/concepts/storage/storage-classes/#azure-file))
+- [Azure CSI (Container Storage Interface) drivers](https://learn.microsoft.com/en-us/azure/aks/csi-storage-drivers)
+  - [Azure Disk CSI driver](https://github.com/kubernetes-sigs/azuredisk-csi-driver) ([Helm chart](https://github.com/kubernetes-sigs/azuredisk-csi-driver/tree/master/charts))
+    - [CSI driver example](https://github.com/kubernetes-sigs/azuredisk-csi-driver/blob/master/deploy/example/e2e_usage.md)
+  - [Azure Blob Storage CSI driver](https://github.com/kubernetes-sigs/blob-csi-driver) ([Helm chart](https://github.com/kubernetes-sigs/blob-csi-driver/tree/master/charts))
+    - [Blobfuse2: A Microsoft supported Azure Storage FUSE driver](https://github.com/Azure/azure-storage-fuse)
 
 ## How to get chart values
 
 ### SKU (Stock Keeping Unit)
 
-* [SKU Types](https://learn.microsoft.com/en-us/rest/api/storagerp/srp_sku_types)
+- [SKU Types](https://learn.microsoft.com/en-us/rest/api/storagerp/srp_sku_types)
 
 ### Azure Storage account
 
-* With [Azure CLI](https://learn.microsoft.com/en-us/cli/azure/) (see the full procedure on [learn.microsoft.com](https://learn.microsoft.com/en-us/azure/storage/common/storage-account-create?tabs=azure-cli))
+- With [Azure CLI](https://learn.microsoft.com/en-us/cli/azure/) (see the full procedure on [learn.microsoft.com](https://learn.microsoft.com/en-us/azure/storage/common/storage-account-create?tabs=azure-cli))
 
 ```bash
 az storage account create --name <staname> --resource-group <rg_name> --location westeurope --sku Standard_LRS --kind StorageV2
@@ -29,9 +29,9 @@ az storage account create --name <staname> --resource-group <rg_name> --location
 
 ### Azure Cloud Config encrypted data
 
-💡 Azure Cloud Config is needed by Azure CSI drivers and We can make it available in the container as a secret (see [Read cloud config from Kubernetes secrets](https://github.com/kubernetes-sigs/azuredisk-csi-driver/blob/master/docs/read-from-secret.md))
+💡 The Azure CSI drivers need the Azure Cloud Config, which a Secret can hold (see [Read cloud config from Kubernetes secrets](https://github.com/kubernetes-sigs/azuredisk-csi-driver/blob/master/docs/read-from-secret.md)).
 
-* Create `azure.json` file locally ([example](https://github.com/kubernetes-sigs/azuredisk-csi-driver/blob/master/deploy/example/azure.json))
+- Create the `azure.json` file locally ([example](https://github.com/kubernetes-sigs/azuredisk-csi-driver/blob/master/deploy/example/azure.json))
 
 ```json
 {
@@ -55,13 +55,13 @@ az storage account create --name <staname> --resource-group <rg_name> --location
 }
 ```
 
-* Get base64 encoding value
+- Encode it in base64
 
 ```bash
 cloud_config_base64=$(cat azure.json | base64 | awk '{printf $0}')
 ```
 
-* Get encrypted value from kubeseal output (spec.encrypteData.cloud-config)
+- Read the encrypted value in the output of `kubeseal` (`spec.encryptedData.cloud-config`)
 
 ```bash
 cat <<EOF | kubeseal -o yaml
@@ -107,7 +107,7 @@ helm upgrade --install -f values.yaml --create-namespace \
   --set azureFile.skuName=Standard_LRS \
   --set azureFile.location=westeurope \
   --set azureFile.storageAccount=<staname> \
-  --set annotations."storageclass\.kubernetes\.io/is-default-class"="\"true\""
+  --set annotations."storageclass\.kubernetes\.io/is-default-class"="\"true\"" \
   --namespace kube-system azure-storage .
 
 # checks everything is ok
@@ -120,6 +120,6 @@ helm uninstall azure-storage -n kube-system
 ## How to investigate
 
 ```bash
-# checks existings resources
+# checks existing resources
 kubectl get sc,clusterrole,clusterrolebinding | grep azure
 ```

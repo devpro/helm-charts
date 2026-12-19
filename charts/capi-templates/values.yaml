@@ -1,5 +1,5 @@
 name:
-# cluster type (enums: gke)
+# accepts gke
 type:
 replicas: 1
 network:
@@ -7,15 +7,11 @@ network:
     cidrBlocks:
       - 192.168.0.0/16
 googlecloud:
-  # project ID
   project:
-  # region name (example: europe-west1)
+  # sets the region, for example europe-west1
   region:
-  # zone name
   zone:
-  # VPC name
   vpc:
-  # subnet
   subnet:
     name:
     cidr: "172.20.0.0/16"

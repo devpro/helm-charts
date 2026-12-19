@@ -1,12 +1,12 @@
 # Longhorn
 
-Let's see how to run [Longhorn](https://longhorn.io/) in a Kubernetes cluster with the [official Helm chart](https://longhorn.io/docs/deploy/install/install-with-helm/).
+This guide shows how to run [Longhorn](https://longhorn.io/) in a Kubernetes cluster with the [official Helm chart](https://longhorn.io/docs/deploy/install/install-with-helm/).
 
 📝 [DevPro note](https://tech.devpro.fr/organizations/companies/suse/longhorn/)
 
 ## Repository
 
-First, we add the [Helm repository](https://github.com/longhorn/charts):
+Add the [Helm repository](https://github.com/longhorn/charts):
 
 ```bash
 helm repo add longhorn https://charts.longhorn.io
@@ -63,7 +63,7 @@ Install the application:
 helm upgrade --install longhorn longhorn/longhorn -f values.yaml --namespace longhorn-system --create-namespace
 ```
 
-Watch objects being created:
+Watch the creation of the objects:
 
 ```bash
 kubectl get pod -n longhorn-system
@@ -71,9 +71,9 @@ kubectl get sc longhorn
 ```
 
 > [!TIP]
-> A new storage class has been created (default class by default) with the name `longhorn`
+> The chart creates a storage class named `longhorn`, which is the default class unless the values say otherwise.
 
-If ingress has been set, you can access Longhorn dashboard (web UI).
+The ingress, when it is set, gives access to the Longhorn dashboard.
 
 ## Clean-up
 

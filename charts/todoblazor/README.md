@@ -1,6 +1,6 @@
 # Helm chart for Todo Blazor
 
-This Helm chart will deploy [Todo Blazor](https://github.com/devpro/todo-blazor) on a Kubernetes cluster.
+This Helm chart deploys [Todo Blazor](https://github.com/devpro/todo-blazor) on a Kubernetes cluster.
 
 ## Usage
 

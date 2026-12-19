@@ -1,10 +1,10 @@
 # Rancher CIS Benchmark
 
-Let's see how to run Rancher CIS Benchmark in a Kubernetes cluster.
+This guide shows how to run Rancher CIS Benchmark in a Kubernetes cluster.
 
 ## Configuration
 
-We'll use the [official Helm chart](https://github.com/rancher/charts/tree/release-v2.9/charts/rancher-cis-benchmark):
+This guide uses the [official Helm chart](https://github.com/rancher/charts/tree/release-v2.9/charts/rancher-cis-benchmark):
 
 - [values.yaml](https://github.com/rancher/charts/blob/release-v2.9/charts/rancher-cis-benchmark/6.8.0/values.yaml)
 

@@ -2,7 +2,7 @@
 
 ## Update chart dependencies
 
-Add Bitnami Helm repository:
+Add the Bitnami Helm repository:
 
 ```bash
 helm repo add bitnami https://charts.bitnami.com/bitnami
@@ -15,7 +15,7 @@ Look for existing versions:
 helm search repo -l mongodb --versions
 ```
 
-Manually edit `Chart.yaml` with the version.
+Set the new version in `Chart.yaml`.
 
 Update `Chart.lock`:
 
@@ -44,7 +44,7 @@ mongodb:
     rootPassword: admin
 webapi:
   db:
-    # connectionString is auto-wired from mongodb.auth.rootPassword above
+    # connectionString comes from mongodb.auth.rootPassword above
     databaseName: tfbackend_beta
 ```
 
@@ -57,13 +57,13 @@ helm upgrade --install tfbackend . \
   --namespace tfbackend --create-namespace
 ```
 
-Open the Scalar API reference in a browser.
+Open the Scalar API reference in a browser:
 
 ```bash
 echo https://tfbckmdb.console.$SANDBOX_ID.instruqt.io/scalar
 ```
 
-Create admin:
+Create the admin:
 
 ```bash
 curl -O https://raw.githubusercontent.com/devpro/terraform-backend-mongodb/refs/heads/main/scripts/tfbeadm && chmod +x tfbeadm
@@ -72,17 +72,17 @@ MONGODB_KUBEDEPLOYNAME=deploy/tfbackend-mongodb \
   ./tfbeadm create-user admin admin123 dummy
 ```
 
-You can now authenticate in the browser.
+The admin can now authenticate in the browser.
 
-If needed, to debug:
+To debug:
 
-- Forward MongoDB port to view the database from Compass
+- Forward the MongoDB port to view the database from Compass
 
     ```bash
     kubectl port-forward svc/tfbackend-mongodb -n tfbackend 27017:27017
     ```
 
-- Have a shell in a MongoDB container
+- Open a shell in the MongoDB container
 
   ```bash
   kubectl exec -it deploy/tfbackend-mongodb -- bash

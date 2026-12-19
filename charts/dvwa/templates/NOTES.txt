@@ -11,7 +11,7 @@
   URL: http://{{ .Values.ingress.domain }}
   {{- end }}
 
-  TLS certificate will be issued automatically by cert-manager.
+  cert-manager issues the TLS certificate.
   Check status: kubectl get certificate -n {{ .Release.Namespace }}
 {{- else }}
   Port-forward:
@@ -26,17 +26,17 @@
   Password : {{ .Values.dvwa.adminPassword }}
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-  FIRST-TIME SETUP (important!)
+  FIRST-TIME SETUP
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-1. Wait ~30s for MariaDB to initialise
-2. Browse to the URL above
+1. Wait about 30 seconds until MariaDB is ready
+2. Open the URL above
 3. Log in with the credentials above
-4. Click  "Create / Reset Database"  on the setup page
-5. Log in again — you're ready!
+4. Click "Create / Reset Database" on the setup page
+5. Log in again
 
 Current security level: {{ .Values.dvwa.securityLevel | upper }}
 
-Change security level mid-workshop:
+Change the security level during a workshop:
   helm upgrade {{ .Release.Name }} ./dvwa -n {{ .Release.Namespace }} \
     --set ingress.domain={{ .Values.ingress.domain }} \
     --set dvwa.securityLevel=medium
@@ -53,4 +53,4 @@ Change security level mid-workshop:
   # MariaDB logs
   kubectl logs -l app.kubernetes.io/name=dvwa -n {{ .Release.Namespace }} -c mariadb
 
-⚠️  FOR WORKSHOP USE ONLY — never expose to the internet long-term!
+⚠️  FOR WORKSHOP USE ONLY: this application must never be exposed to the internet.

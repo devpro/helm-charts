@@ -38,8 +38,8 @@ app.kubernetes.io/instance: {{ .Release.Name }}
 {{- end }}
 
 {{/*
-A generated value is read back from the existing Secret on upgrade, so the master secret never changes by itself.
-`lookup` returns nothing outside a cluster, so `helm template` generates a fresh one.
+reads a generated value back from the existing Secret on upgrade, so that the master secret never changes by itself.
+`lookup` returns nothing outside a cluster, so `helm template` generates a new value each time.
 */}}
 {{- define "fallstar.generated" -}}
 {{- $existing := lookup "v1" "Secret" .root.Release.Namespace (include "fallstar.authSecretName" .root) -}}
@@ -51,8 +51,8 @@ A generated value is read back from the existing Secret on upgrade, so the maste
 {{- end }}
 
 {{/*
-Whether the configuration holds state only one Pod may own: a SQLite file, or a ReadWriteOnce volume.
-Returns "true" or "" (empty is false in an `if`).
+returns "true" when only one Pod may own the state: a SQLite file, or a ReadWriteOnce volume.
+It returns "" otherwise, which is false in an `if`.
 */}}
 {{- define "fallstar.singleWriter" -}}
 {{- if or (eq .Values.database.backend "sqlite") .Values.persistence.enabled -}}
@@ -61,7 +61,7 @@ true
 {{- end }}
 
 {{/*
-Highest number of Pods this release can run, autoscaling included.
+returns the highest number of Pods this release can run, autoscaling included
 */}}
 {{- define "fallstar.maxReplicas" -}}
 {{- if .Values.autoscaling.enabled -}}

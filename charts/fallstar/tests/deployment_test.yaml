@@ -1,5 +1,5 @@
 suite: deployment
-# secret.yaml is rendered too, the Deployment carrying its checksum.
+# renders secret.yaml too, because the Deployment carries its checksum
 templates:
   - deployment.yaml
   - secret.yaml

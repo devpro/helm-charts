@@ -6,9 +6,10 @@ metadata:
   labels:
     {{- include "liveship.labels" . | nindent 4 }}
 data:
-  MONGODB_DB: {{ .Values.database.name | quote }}
-  # What the browser uses to reach the app — NextAuth builds login/callback
-  # redirects from this, so a wrong value breaks sign-in, not just links.
+  {{- if include "liveship.mongodb" . }}
+  MONGODB_DB: {{ .Values.database.mongodb.dbName | quote }}
+  {{- end }}
+  # must be the address the browser uses, because NextAuth builds the login and callback redirects from it
   NEXTAUTH_URL: {{ include "liveship.nextauthUrl" . | quote }}
   {{- if .Values.otel.endpoint }}
   OTEL_EXPORTER_OTLP_ENDPOINT: {{ .Values.otel.endpoint | quote }}

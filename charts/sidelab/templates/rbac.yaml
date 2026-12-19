@@ -1,5 +1,5 @@
 {{- if .Values.rbac.create }}
-# Cluster-scoped because tenant namespaces are created on demand.
+# covers the whole cluster, because tenant namespaces are created on demand
 apiVersion: rbac.authorization.k8s.io/v1
 kind: ClusterRole
 metadata:
@@ -7,37 +7,33 @@ metadata:
   labels:
     {{- include "sidelab.labels" . | nindent 4 }}
 rules:
-  # Tenant namespaces
   - apiGroups: [""]
     resources: ["namespaces"]
     verbs: ["get", "list", "create"]
 
-  # Lab Pod lifecycle
   - apiGroups: [""]
     resources: ["pods"]
     verbs: ["get", "list", "watch", "create", "delete"]
 
-  # Lab Services
   - apiGroups: [""]
     resources: ["services"]
     verbs: ["get", "list", "create", "delete"]
 
-  # No get or list: on a ClusterRole that would read every Secret in the cluster.
+  # leaves out get and list, because a ClusterRole would then read every Secret in the cluster
   - apiGroups: [""]
     resources: ["secrets"]
     verbs: ["create", "delete"]
 
-  # Lab Ingresses
   - apiGroups: ["networking.k8s.io"]
     resources: ["ingresses"]
     verbs: ["get", "list", "create", "delete"]
 
-  # Per-session isolation; a session does not start without its NetworkPolicies.
+  # isolates each session, because a session does not start without its NetworkPolicies
   - apiGroups: ["networking.k8s.io"]
     resources: ["networkpolicies"]
     verbs: ["get", "list", "create", "delete"]
 
-  # Attaches launcher.labImagePullSecret to the default ServiceAccount of tenant namespaces.
+  # attaches launcher.labImagePullSecret to the default ServiceAccount of tenant namespaces
   - apiGroups: [""]
     resources: ["serviceaccounts"]
     resourceNames: ["default"]
@@ -59,7 +55,7 @@ subjects:
     namespace: {{ .Release.Namespace }}
 {{- if .Values.launcher.labImagePullSecret }}
 ---
-# Read access to the source pull secret only, in a namespaced Role rather than the ClusterRole above.
+# reads the source pull secret only, through a namespaced Role, because the ClusterRole above would open every Secret
 apiVersion: rbac.authorization.k8s.io/v1
 kind: Role
 metadata:

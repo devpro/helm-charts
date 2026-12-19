@@ -18,3 +18,4 @@ node_modules/
 # VitePress local files
 docs/.vitepress/dist
 docs/.vitepress/cache
+/public/

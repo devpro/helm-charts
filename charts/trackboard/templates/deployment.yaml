@@ -7,7 +7,7 @@ metadata:
 spec:
   replicas: {{ .Values.replicaCount }}
   strategy:
-    # Because state is on a PVC with `ReadWriteOnce`, keep `replicas: 1`. The app is stateful — multiple replicas would race on the file.
+    # stops the old Pod before the new one starts, because the state is a file on a ReadWriteOnce volume, where several replicas would race
     type: Recreate
   selector:
     matchLabels:
@@ -15,7 +15,7 @@ spec:
   template:
     metadata:
       annotations:
-        # forces a rollout when values change even if the image tag is the same
+        # forces a rollout when the values change, even with the same image tag
         checksum/config: {{ toYaml .Values.env | sha256sum }}
         {{- with .Values.podAnnotations }}
         {{- toYaml . | nindent 8 }}
@@ -34,7 +34,7 @@ spec:
       automountServiceAccountToken: false
       containers:
         - name: {{ .Chart.Name }}
-          image: "{{ .Values.image.repository }}:{{ .Values.image.tag | default .Chart.AppVersion }}"
+          image: "{{ required "image.repository is required." .Values.image.repository }}:{{ required "image.tag is required." .Values.image.tag }}"
           imagePullPolicy: {{ .Values.image.pullPolicy }}
           {{- if .Values.containerSecurityContext }}
           securityContext:

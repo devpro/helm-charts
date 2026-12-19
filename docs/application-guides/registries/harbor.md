@@ -1,10 +1,10 @@
 # Harbor
 
-Let's see how to run [Harbor](https://goharbor.io/) ([code](https://github.com/goharbor/harbor)) in a Kubernetes cluster.
+This guide shows how to run [Harbor](https://goharbor.io/) ([code](https://github.com/goharbor/harbor)) in a Kubernetes cluster.
 
 ## Configuration
 
-We'll use the [official Helm chart](https://github.com/goharbor/harbor-helm) ([docs](https://goharbor.io/docs/2.6.0/install-config/harbor-ha-helm/)):
+This guide uses the [official Helm chart](https://github.com/goharbor/harbor-helm) ([docs](https://goharbor.io/docs/2.6.0/install-config/harbor-ha-helm/)):
 
 - [values.yaml](https://github.com/goharbor/harbor-helm/blob/master/values.yaml)
 
@@ -27,7 +27,7 @@ kubectl delete ns harbor
 
 ### Kubernetes cluster with NGINX Ingress Controller, cert-manager and Let's Encrypt issuers
 
-Install the workload:
+Create the `values.yaml` file and install the application:
 
 ```bash
 cat <<EOF > values.yaml

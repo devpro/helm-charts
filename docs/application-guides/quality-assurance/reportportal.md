@@ -1,10 +1,10 @@
 # ReportPortal
 
-Let's see how to run [ReportPortal](https://reportportal.io/) ([docs](https://reportportal.io/docs/), [code](https://github.com/reportportal)) in a Kubernetes cluster.
+This guide shows how to run [ReportPortal](https://reportportal.io/) ([docs](https://reportportal.io/docs/), [code](https://github.com/reportportal)) in a Kubernetes cluster.
 
 ## Dependencies
 
-ReportPortal chart has optional Helm dependencies:
+The ReportPortal chart has optional Helm dependencies:
 
 - [Elasticsearch](https://github.com/elastic/helm-charts/tree/main/elasticsearch)
 - [MinIO](https://github.com/bitnami/charts/tree/main/bitnami/minio/)
@@ -13,11 +13,11 @@ ReportPortal chart has optional Helm dependencies:
 
 ## Configuration
 
-We'll use the [official Helm chart](https://reportportal.github.io/kubernetes) ([code](https://github.com/reportportal/kubernetes)):
+This guide uses the [official Helm chart](https://reportportal.github.io/kubernetes) ([code](https://github.com/reportportal/kubernetes)):
 
-- [values.yaml](https://github.com/SonarSource/helm-chart-sonarqube/blob/master/charts/sonarqube/values.yaml)
+- [values.yaml](https://github.com/reportportal/kubernetes/blob/develop/reportportal/values.yaml)
 
-And dependant configuration:
+Configuration of the dependencies:
 
 ```yaml
 # https://github.com/elastic/helm-charts/blob/main/elasticsearch/values.yaml

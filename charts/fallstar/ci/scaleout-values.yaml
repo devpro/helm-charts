@@ -1,5 +1,5 @@
-# Scale-out: MongoDB, no volume, several replicas.
-# Guards the RollingUpdate branch of the Deployment strategy and the replica validation in _helpers.tpl.
+# covers scale-out: MongoDB, no volume, several replicas.
+# It guards the RollingUpdate branch of the Deployment strategy and the replica validation in _helpers.tpl.
 image:
   repository: ci-dummy-registry/fallstar
   tag: ci

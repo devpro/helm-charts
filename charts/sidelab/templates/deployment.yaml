@@ -11,10 +11,10 @@ spec:
   {{- end }}
   strategy:
     {{- if include "sidelab.singleWriter" . }}
-    # State only one Pod may own (see sidelab.singleWriter): the old Pod must be gone before the new one starts.
+    # stops the old Pod before the new one starts, because only one Pod may own the state (see sidelab.singleWriter)
     type: Recreate
     {{- else }}
-    # No Pod-local state: roll without downtime.
+    # rolls without downtime, because no state is local to a Pod
     type: RollingUpdate
     {{- end }}
   selector:
@@ -28,8 +28,7 @@ spec:
         {{- toYaml . | nindent 8 }}
         {{- end }}
       annotations:
-        # forces a rollout when the rendered ConfigMap/Secret content changes, even if the image tag doesn't;
-        # env vars are only read at container start, so Kubernetes won't otherwise notice a ConfigMap/Secret edit.
+        # forces a rollout when the ConfigMap or the Secret changes, because environment variables are only read at container start
         checksum/config: {{ include (print $.Template.BasePath "/configmap.yaml") . | sha256sum }}
         checksum/secret: {{ include (print $.Template.BasePath "/secret.yaml") . | sha256sum }}
         {{- with .Values.podAnnotations }}
@@ -62,7 +61,7 @@ spec:
           envFrom:
             - configMapRef:
                 name: {{ include "sidelab.fullname" . }}-config
-            # Auth secrets: the Secret's keys match these env var names exactly (envFrom has no per-key rename).
+            # needs a Secret whose keys are the variable names of the app, because envFrom cannot rename a key
             - secretRef:
                 name: {{ include "sidelab.authSecretName" . }}
             {{- if eq .Values.database.backend "mongo" }}
@@ -74,14 +73,14 @@ spec:
                 name: {{ . }}
             {{- end }}
           env:
-            # The Service lab Pods call back.
+            # names the Service that lab Pods call back
             - name: K8S_LAUNCHER_NAMESPACE
               valueFrom:
                 fieldRef:
                   fieldPath: metadata.namespace
             - name: K8S_LAUNCHER_SERVICE
               value: {{ include "sidelab.fullname" . }}
-            # Used to build lab URLs when launcher.labAccess=nodeport.
+            # builds the lab URLs when launcher.labAccess=nodeport
             - name: K8S_NODE_IP
               valueFrom:
                 fieldRef:
@@ -98,7 +97,6 @@ spec:
             {{- toYaml .Values.resources | nindent 12 }}
           {{- end }}
           volumeMounts:
-            # Writable data volume
             - name: data
               mountPath: /app/data
             {{- if eq .Values.launcher.labAccess "ingress" }}
@@ -106,7 +104,7 @@ spec:
               mountPath: /app/config
               readOnly: true
             {{- end }}
-            # Writable /tmp, needed if you enable containerSecurityContext.readOnlyRootFilesystem
+            # makes /tmp writable, because containerSecurityContext.readOnlyRootFilesystem closes the rest
             - name: tmp
               mountPath: /tmp
             {{- with .Values.extraVolumeMounts }}

@@ -1,6 +1,6 @@
 # Tiny File Manager Helm Chart
 
-Helm chart for [Tiny File Manager](https://tinyfilemanager.github.io/) — designed for container security workshops.
+This Helm chart deploys [Tiny File Manager](https://tinyfilemanager.github.io/), for container security workshops.
 
 ## Quick Start
 
@@ -31,4 +31,4 @@ kubectl delete namespace tinyfilemanager
 Check the [contribution guide](CONTRIBUTING.md).
 
 ---
-> ⚠️ **FOR WORKSHOP USE ONLY** — intentionally vulnerable, never expose to the internet.
+> ⚠️ **FOR WORKSHOP USE ONLY**: this application is intentionally vulnerable and must never be exposed to the internet.

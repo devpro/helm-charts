@@ -1,10 +1,10 @@
 # SonarQube
 
-Let's see how to run [SonarQube](https://www.sonarqube.org/) in a Kubernetes cluster.
+This guide shows how to run [SonarQube](https://www.sonarqube.org/) in a Kubernetes cluster.
 
 ## Configuration
 
-We'll use the [official Helm chart](https://github.com/SonarSource/helm-chart-sonarqube/tree/master/charts/sonarqube) ([docs](https://docs.sonarqube.org/latest/setup/sonarqube-on-kubernetes/)):
+This guide uses the [official Helm chart](https://github.com/SonarSource/helm-chart-sonarqube/tree/master/charts/sonarqube) ([docs](https://docs.sonarqube.org/latest/setup/sonarqube-on-kubernetes/)):
 
 - [values.yaml](https://github.com/SonarSource/helm-chart-sonarqube/blob/master/charts/sonarqube/values.yaml)
 
@@ -30,7 +30,7 @@ kubectl delete ns sonarqube
 
 ### NGINX, sslip.io, cert-manager, Let's Encrypt
 
-Create a values.yaml file:
+Create the `values.yaml` file:
 
 ```yaml
 ingress:
@@ -57,6 +57,6 @@ helm upgrade --install sonarqube sonarqube/sonarqube -f values.yaml --namespace 
 kubectl get ingress -lrelease=sonarqube -n supply-chain
 ```
 
-Open in a browser [sonarqube.${NGINX_PUBLIC_IP}.sslip.io](https://sonarqube.${NGINX_PUBLIC_IP}.sslip.io/) and log in with admin/admin.
+Open [sonarqube.${NGINX_PUBLIC_IP}.sslip.io](https://sonarqube.${NGINX_PUBLIC_IP}.sslip.io/) in a browser and log in with admin/admin.
 
-In "My Account" > "Security" > "Tokens", Generate Global Analysis Token.
+In **My Account > Security > Tokens**, generate a **Global Analysis Token**.

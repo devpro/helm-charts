@@ -1,7 +1,8 @@
-# Single sign-on behind the dashboard Ingress, the public URL derived from its host.
-# Guards the OIDC keys of the ConfigMap and the generated Secret, and their validation in _helpers.tpl.
+# covers single sign-on behind the dashboard Ingress, with the public URL derived from its host.
+# It guards the OIDC keys of the ConfigMap and the generated Secret, and their validation in _helpers.tpl.
 image:
   repository: ci-dummy-registry/app
+  tag: ci
 
 domain: example.test
 
@@ -15,3 +16,6 @@ oidc:
   clientId: sidelab
   clientSecret: ci-dummy-secret
   name: Keycloak
+
+launcher:
+  labImage: ci-dummy-registry/lab:ci

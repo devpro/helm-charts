@@ -1,6 +1,6 @@
 # Kubernetes CAPI Templates Helm Chart
 
-This chart will simplify the use of [Cluster API (CAPI)](https://cluster-api.sigs.k8s.io/) to manage your Kubernetes clusters.
+This chart simplifies the management of Kubernetes clusters with [Cluster API (CAPI)](https://cluster-api.sigs.k8s.io/).
 
 ## Getting started
 
@@ -17,7 +17,7 @@ helm repo add devpro https://devpro.github.io/helm-charts
 helm repo update
 ```
 
-### Create GKE cluster
+### Create a GKE cluster
 
 Create the configuration file:
 
@@ -41,7 +41,7 @@ Generate the manifest file for review:
 helm template capi-gke-demo devpro/capi-templates -f values_gke.yaml > temp.yaml
 ```
 
-Can be compared with the one generated with clusterctl:
+Compare it with the manifest that `clusterctl` generates:
 
 ```bash
 export GCP_PROJECT=$GCLOUD_PROJECT_ID

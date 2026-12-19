@@ -1,10 +1,10 @@
 # Traefik
 
-Let's see how to run [Traefik](https://traefik.io/) ([docs](https://doc.traefik.io/traefik/), [code](https://github.com/traefik/traefik)) in a Kubernetes cluster.
+This guide shows how to run [Traefik](https://traefik.io/) ([docs](https://doc.traefik.io/traefik/), [code](https://github.com/traefik/traefik)) in a Kubernetes cluster.
 
 ## Configuration
 
-We'll use the [official Helm chart](https://github.com/traefik/traefik-helm-chart):
+This guide uses the [official Helm chart](https://github.com/traefik/traefik-helm-chart):
 
 - [blog](https://traefik.io/blog/install-and-configure-traefik-with-helm/)
 - [examples](https://github.com/traefik/traefik-helm-chart/blob/master/EXAMPLES.md)

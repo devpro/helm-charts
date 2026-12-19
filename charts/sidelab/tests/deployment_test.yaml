@@ -1,0 +1,50 @@
+suite: deployment
+# renders configmap.yaml and secret.yaml too, because the Deployment carries their checksums
+templates:
+  - deployment.yaml
+  - configmap.yaml
+  - secret.yaml
+set:
+  image.repository: registry.example.com/app
+  image.tag: "1.0.1"
+  launcher.labImage: registry.example.com/lab:1.0.1
+release:
+  name: sidelab
+tests:
+  - it: runs the launcher as the image's node user, with the data volume writable by its group
+    asserts:
+      - template: deployment.yaml
+        isSubset:
+          path: spec.template.spec.securityContext
+          content:
+            runAsNonRoot: true
+            runAsUser: 1000
+            runAsGroup: 1000
+            fsGroup: 1000
+            seccompProfile:
+              type: RuntimeDefault
+  - it: gives the launcher no capability, no privilege escalation and a read-only root filesystem
+    asserts:
+      - template: deployment.yaml
+        equal:
+          path: spec.template.spec.containers[0].securityContext
+          value:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop:
+                - ALL
+  - it: keeps /app/data and /tmp writable, the only paths the launcher writes
+    asserts:
+      - template: deployment.yaml
+        contains:
+          path: spec.template.spec.containers[0].volumeMounts
+          content:
+            name: data
+            mountPath: /app/data
+      - template: deployment.yaml
+        contains:
+          path: spec.template.spec.containers[0].volumeMounts
+          content:
+            name: tmp
+            mountPath: /tmp

@@ -10,7 +10,7 @@ helm:
         ingress:
           annotations:
             cert-manager.io/cluster-issuer: letsencrypt-prod
-      # limitation with Azure default storage (ReadWriteOnce)
+      # recreates the Pod, because the default Azure storage is ReadWriteOnce
       updateStrategy:
         type: Recreate
 targetCustomizations:

@@ -8,7 +8,7 @@ blazorapp:
   healthEndpoint: /healthz
   tls:
     secretName: keeptrack-blazorapp-tls
-  tag: 2.4.40771568745  # https://hub.docker.com/r/devprofr/keeptrack-blazorapp/tags
+  tag: 2.4.50501649772  # https://hub.docker.com/r/devprofr/keeptrack-blazorapp/tags
   replicaCount: 1
   resources: {}
     # limits:
@@ -22,13 +22,12 @@ blazorapp:
     #   value: "yyyy"
   additionalPodLabels: {}
   host: ""
-  # Blazor Server scale-out support (see README "Scaling & high availability").
-  # Persists the app's Data Protection key ring (which encrypts the auth cookie and antiforgery tokens) in MongoDB,
-  # so every replica can decrypt what any other replica issued.
-  # REQUIRED before setting replicaCount > 1; recommended even at 1 replica (sessions then survive pod restarts).
+  # keeps the Data Protection key ring in MongoDB, which encrypts the auth cookie and the antiforgery tokens,
+  # so that every replica decrypts what another one issued (see "Scaling & high availability" in the README).
+  # It must be enabled above one replica, and lets sessions survive a Pod restart with one.
   dataProtection:
     enabled: false
-    # important when enabled: connectionString or connectionStringSecretKeyRef must be provided (typically the same secret as webapi.db)
+    # needs connectionString or connectionStringSecretKeyRef when enabled, typically the same secret as webapi.db
     # connectionStringSecretKeyRef:
     #   name: ""
     #   key: ""
@@ -47,29 +46,29 @@ webapi:
     secretName: keeptrack-webapi-tls
   host: ""
   replicaCount: 1
-  tag: 2.4.40771568745  # https://hub.docker.com/r/devprofr/keeptrack-webapi/tags
+  tag: 2.4.50501649772  # https://hub.docker.com/r/devprofr/keeptrack-webapi/tags
   resources: {}
   extraEnv: []
   additionalPodLabels: {}
-  # how many items a signed-in account WITHOUT the Firebase "member"/"admin" role may create per free-tier collection (movies, TV shows);
-  # such accounts have no access to the other collections at all
-  # grant `role: member` via the Firebase Admin SDK to unlock everything (see the app's CONTRIBUTING.md)
+  # limits the items that an account without the Firebase "member" or "admin" role can create in each free collection (movies, TV shows).
+  # Such an account has no access to the other collections.
+  # The Firebase Admin SDK grants `role: member`, which unlocks everything (see CONTRIBUTING.md of the app).
   freeTierItemLimit: 20
   db:
-    # important: connectionString or connectionStringSecretKeyRef must be provided
+    # needs connectionString or connectionStringSecretKeyRef
     # connectionStringSecretKeyRef:
     #   name: ""
     #   key: ""
     # connectionString: "someconnstring"
     databaseName: "keeptrack"
-  # optional: third-party providers used to enrich movies/TV shows/video games/books/albums with posters, synopsis, cast and episode data.
-  # Leaving a key empty just means that provider's enrichment silently fails (401/403 from the provider) - the rest of the app is unaffected.
+  # enriches movies, TV shows, video games, books and albums with posters, synopsis, cast and episode data from third-party providers.
+  # An empty key only makes the enrichment of that provider fail (401 or 403), and the rest of the app still works.
   referenceData:
-    # overrides the app's own default ("googlebooks", from its appsettings.json), see WebApi's AppConfiguration.BookReferenceProvider
+    # overrides the default of the app, "googlebooks" in its appsettings.json (see AppConfiguration.BookReferenceProvider in WebApi)
     bookProvider: ""
-    # overrides the app's own default ("igdb"), see WebApi's AppConfiguration.VideoGameReferenceProvider
+    # overrides the default of the app, "igdb" (see AppConfiguration.VideoGameReferenceProvider in WebApi)
     videoGameProvider: ""
-    # periodic background re-sync of stale reference data (every 24h); matches the app's own default
+    # syncs stale reference data again every 24h in the background, as the app does by default
     isSyncEnabled: true
     tmdb:
       # apiKeySecretKeyRef:
@@ -115,29 +114,29 @@ dotnet:
   scalarEnabled: false
   httpsRedirectionEnabled: false
 
-# optional: image registry credentials, e.g. for a private mirror of the images above
+# holds registry credentials, for a private mirror of the images above for example
 imagePullSecrets: []
   # - name: my-registry-secret
 
-# optional: traces, metrics and logs of both applications sent over OTLP, to an OpenTelemetry Collector for instance;
-# nothing is exported while endpoint is empty, and an image older than the OpenTelemetry support ignores these variables
+# sends the traces, metrics and logs of both applications over OTLP, to an OpenTelemetry Collector for example.
+# Nothing is exported while endpoint is empty, and an image older than the OpenTelemetry support ignores these variables.
 opentelemetry:
-  # OTEL_EXPORTER_OTLP_ENDPOINT, e.g. http://otel-collector.observability:4317
+  # sets OTEL_EXPORTER_OTLP_ENDPOINT, e.g. http://otel-collector.observability:4317
   endpoint: ""
-  # OTEL_EXPORTER_OTLP_PROTOCOL: grpc (port 4317) or http/protobuf (port 4318)
+  # sets OTEL_EXPORTER_OTLP_PROTOCOL: grpc (port 4317) or http/protobuf (port 4318)
   protocol: grpc
 
 security:
   serviceAccount:
     create: false
-  # Hardened container settings for platforms that mandate the Kubernetes Pod Security Standards "restricted" profile (or an equivalent CIS benchmark policy):
-  # seccompProfile, dropping all Linux capabilities, and a read-only root filesystem. Disabled by default -
-  # readOnlyRootFilesystem needs to be validated against each environment before being turned on broadly
-  # (it redirects HOME to an emptyDir-backed /tmp so .NET's own writes, e.g. Data Protection keys, keep working).
+  # hardens the containers for platforms that mandate the "restricted" Pod Security Standard, or an equivalent CIS benchmark policy:
+  # seccompProfile, no Linux capability, and a read-only root filesystem.
+  # It stays off by default, because readOnlyRootFilesystem needs a validation in each environment.
+  # HOME then points to /tmp, an emptyDir, so that the writes of .NET still work, such as the Data Protection keys.
   hardened:
     enabled: false
 
-# mandatory
+# must be set, because both applications sign users in with Firebase
 firebase:
   auth: {}
     # authoritySecretKeyRef:
@@ -179,7 +178,7 @@ ingress:
   annotations: {}
     # cert-manager.io/cluster-issuer: letsencrypt-prod
 
-# embedded chart configuration: https://github.com/bitnami/charts/blob/main/bitnami/mongodb/values.yaml
+# configures the subchart: https://github.com/bitnami/charts/blob/main/bitnami/mongodb/values.yaml
 mongodb:
   enabled: false
   global:
@@ -191,8 +190,8 @@ mongodb:
       allowInsecureImages: true
   image:
     registry: docker.io
-    repository: bitnami/mongodb     # other options: chainguard/mongodb
-    tag: latest                     # IMPORTANT: latest should never be used in Production
+    repository: bitnami/mongodb     # accepts chainguard/mongodb too
+    tag: latest                     # must be a fixed version in production
   auth: {}
     # rootPassword: ""
     # existingSecret: ""

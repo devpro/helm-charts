@@ -7,7 +7,7 @@
   WebGoat : https://webgoat.{{ .Values.ingress.domain }}/WebGoat
   WebWolf : https://webwolf.{{ .Values.ingress.domain }}/WebWolf
 
-  TLS certificates issued automatically by cert-manager.
+  cert-manager issues the TLS certificates.
   Check: kubectl get certificate -n {{ .Release.Namespace }}
 {{- else }}
   kubectl port-forward svc/{{ include "webgoat.fullname" . }} 8080:8080 9090:9090 -n {{ .Release.Namespace }}
@@ -18,10 +18,10 @@
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
   FIRST-TIME SETUP
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-  1. Wait ~45s for the JVM to start
-  2. Browse to WebGoat URL above
-  3. Click "Register new user" — create any account
-  4. Same credentials work in WebWolf
+  1. Wait about 45 seconds until the JVM is ready
+  2. Open the WebGoat URL above
+  3. Click "Register new user" and create any account
+  4. Use the same credentials in WebWolf
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
   USEFUL COMMANDS

@@ -5,7 +5,7 @@ helm:
   chart: keycloak
   version: 0.1.0
   releaseName: keycloak
-  # TODO: replace your@own.email with your email address
+  # TODO: replace your@own.email with a real email address
   values:
     registration:
       emailAddress: your@own.email

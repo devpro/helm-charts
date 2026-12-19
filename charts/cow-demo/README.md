@@ -1,6 +1,6 @@
 # Cow demo application Helm chart
 
-Helm chart to deploy cow demonstration application.
+This Helm chart deploys the cow demonstration application.
 
 ## How to check chart
 
@@ -26,7 +26,7 @@ helm upgrade --install cow-demo . -f values.yaml --namespace demo \
 --set ingress.enabled=true \
 --create-namespace
 
-# checks everythings is ok
+# checks everything is ok
 kubectl get all -n demo
 kubectl get Secrets,Issuers,ClusterIssuers,Certificates,CertificateRequests,Orders,Challenges -n demo
 
@@ -40,4 +40,4 @@ helm delete cow-demo -n demo
 
 ### AMD64
 
-* [devprofr/cow-demo](https://hub.docker.com/r/devprofr/cow-demo) ([code](https://github.com/devpro/container-images/tree/main/src/cow-demo))
+- [devprofr/cow-demo](https://hub.docker.com/r/devprofr/cow-demo) ([code](https://github.com/devpro/container-images/tree/main/src/cow-demo))

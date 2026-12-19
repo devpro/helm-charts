@@ -25,13 +25,13 @@ spec:
             - sh
             - -c
             - |
-              # only copy if the PVC is empty (first boot)
+              # copies only into an empty PVC, so that a restart never overwrites the site
               if [ -z "$(ls -A /mnt/sites)" ]; then
-                echo "PVC is empty — seeding from image..."
+                echo "PVC is empty, seeding from image..."
                 cp -a /var/www/html/sites/. /mnt/sites/
                 echo "Done."
               else
-                echo "PVC already has data — skipping copy."
+                echo "PVC already has data, skipping copy."
               fi
           volumeMounts:
             - name: sites

@@ -1,3 +1,6 @@
-workflow:
-  # ct install runs a kind node, a privileged container, on the Docker of the machine, so it runs on GitHub only, on a runner thrown away after the job.
-  skipJobs: [charts-install]
+runner:
+  images:
+    # provides the system libraries that Chromium loads, which the default image lacks
+    docs: ghcr.io/devpro/ubuntu-node-playwright:latest
+  # gives ct install the Docker of the machine, because k3d cannot create a cluster in a rootless daemon
+  docker: [charts-install]

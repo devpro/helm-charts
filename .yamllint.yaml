@@ -1,15 +1,19 @@
 extends: default
-
-# Helm templates are Go templates that render to YAML, not YAML themselves.
+# ref. https://yamllint.readthedocs.io/en/stable/configuration.html
+# ignores Helm templates, because they are Go templates that render to YAML
 ignore:
-  - "charts/*/templates/**"
-  - "samples/charts/*/templates/**"
-
+  - 'charts/*/templates/**'
+  - 'samples/charts/*/templates/**'
+  - '**/*.crds.yaml'
 rules:
+  # keeps the example values of an empty default nested under their key, which this rule rejects
+  comments-indentation: disable
+  document-start: disable
   line-length:
     level: warning
     max: 180
   truthy: disable
-  # The Fallstar recipes and Fleet patches write their flow mappings with a space inside the braces.
   braces:
+    max-spaces-inside: 1
+  brackets:
     max-spaces-inside: 1

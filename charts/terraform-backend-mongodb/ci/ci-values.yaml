@@ -1,4 +1,4 @@
-# The bundled MongoDB, so that the server reaches a database and its probes pass.
+# deploys the bundled MongoDB, so that the server reaches a database and its probes pass
 mongodb:
   enabled: true
   auth:

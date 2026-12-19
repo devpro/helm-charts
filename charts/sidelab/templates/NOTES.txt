@@ -7,13 +7,13 @@
   http{{ if .Values.ingress.tls.enabled }}s{{ end }}://{{ include "sidelab.ingressHost" . }}
 {{- if .Values.ingress.tls.enabled }}
 
-  The TLS certificate is issued automatically by cert-manager, if configured via a cert-manager.io/cluster-issuer annotation.
-  Allow 1-2 minutes for it to become ready:
+  cert-manager issues the TLS certificate when the ingress has a cert-manager.io/cluster-issuer annotation.
+  The certificate is ready after 1 or 2 minutes:
 
     kubectl get certificate -n {{ .Release.Namespace }} -w
 {{- end }}
 {{- else }}
-  Port-forward to access the launcher locally:
+  Forward the port to open the launcher locally:
 
     kubectl port-forward -n {{ .Release.Namespace }} \
       svc/{{ include "sidelab.fullname" . }} {{ .Values.service.port }}:{{ .Values.service.port }}
@@ -29,17 +29,18 @@
   Password: (value of the "ADMIN_PASSWORD" key in Secret/{{ .Values.auth.existingSecret }})
 {{- else if .Values.auth.adminPassword }}
   Username: {{ .Values.auth.adminUsername }}
-  Password: (value of auth.adminPassword you supplied)
+  Password: (value of auth.adminPassword)
 {{- else }}
   Username: {{ .Values.auth.adminUsername }}
-  Password: auto-generated on first install — retrieve it with:
+  Password: generated on first install, read it with:
 
     kubectl get secret -n {{ .Release.Namespace }} {{ include "sidelab.authSecretName" . }} \
       -o jsonpath='{.data.ADMIN_PASSWORD}' | base64 -d; echo
 {{- end }}
 
-  These credentials only seed the database on first run.
-  The database itself is the source of truth after that. Change the admin password after first login.
+  These credentials only fill the database on the first start.
+  After that, the launcher only reads the database.
+  Change the admin password after the first login.
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
   Lab sessions
@@ -50,20 +51,21 @@
 {{- if eq .Values.launcher.labAccess "ingress" }}
   Lab domain : *.{{ include "sidelab.labDomain" . }}
 {{- else }}
-  Lab sessions open directly on the node's IP, on a random NodePort per
-  session — nothing further to configure.
+  Each lab session opens on the IP address of the node, on a random NodePort.
+  No other setting is needed.
 {{- end }}
 
   Database   : {{ .Values.database.backend }}
   Replicas   : {{ if .Values.autoscaling.enabled }}{{ .Values.autoscaling.minReplicas }}-{{ .Values.autoscaling.maxReplicas }} (autoscaled){{ else }}{{ .Values.replicaCount }}{{ end }}
 {{- if include "sidelab.singleWriter" . }}
   Single-Pod configuration: {{ if eq .Values.database.backend "sqlite" }}the sqlite database is a local file{{ else }}the data PVC is {{ .Values.persistence.accessMode }}{{ end }},
-  so upgrades use the Recreate strategy and the dashboard is briefly down.
-  Running lab sessions are unaffected. See replicaCount in values.yaml to scale out.
+  so an upgrade stops the dashboard for a short time (Recreate strategy).
+  The running lab sessions continue.
+  To run several replicas, see replicaCount in values.yaml.
 {{- end }}
 {{- if and (eq .Values.database.backend "mongo") .Values.mongodb.enabled (not .Values.database.mongo.url) (not .Values.database.mongo.existingSecret) }}
-  Using the bundled MongoDB chart, fine for a demo, not backed up.
-  Point database.mongo.url at a real MongoDB before you rely on this data.
+  The bundled MongoDB is for a demo only: it has no backup.
+  Data that matters needs a real MongoDB, set in database.mongo.url.
 {{- end }}
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━

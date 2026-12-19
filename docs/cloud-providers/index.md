@@ -4,8 +4,8 @@ order: 2
 
 # Cloud Providers
 
-This section will provide information that could help using charts described in Kube Workload Toolkit.
+This section gives information about the cloud providers, for the charts of the Kube Workload Toolkit.
 
 ## US providers
 
-* [Microsoft Azure](azure.md)
+- [Microsoft Azure](azure.md)

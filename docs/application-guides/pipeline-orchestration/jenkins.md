@@ -1,10 +1,10 @@
 # Jenkins
 
-Let's see how to run [Jenkins](https://www.jenkins.io/) ([code](https://github.com/jenkinsci/jenkins), [docs](https://www.jenkins.io/doc/)) in a Kubernetes cluster.
+This guide shows how to run [Jenkins](https://www.jenkins.io/) ([code](https://github.com/jenkinsci/jenkins), [docs](https://www.jenkins.io/doc/)) in a Kubernetes cluster.
 
 ## Configuration
 
-We'll use the [official Helm chart](https://github.com/jenkinsci/helm-charts/blob/main/charts/jenkins/README.md) ([docs](https://www.jenkins.io/doc/book/installing/kubernetes/#install-jenkins-with-helm-v3)):
+This guide uses the [official Helm chart](https://github.com/jenkinsci/helm-charts/blob/main/charts/jenkins/README.md) ([docs](https://www.jenkins.io/doc/book/installing/kubernetes/#install-jenkins-with-helm-v3)):
 
 - [values.yaml](https://github.com/jenkinsci/helm-charts/blob/main/charts/jenkins/values.yaml)
 

@@ -16,17 +16,17 @@ checks:
     - unset-memory-requirements
     - use-namespace
     - latest-tag
-    # disable for now (need to add users in image Dockerfile)
+    # waits for the image Dockerfiles to add a user
     - run-as-non-root
     - sorted-keys
     - privileged-ports
     - no-rolling-update-strategy
-     # sidelab needs this ability
+    # lets Sidelab create the Pods of its lab sessions
     - access-to-create-pods
   ignorePaths:
     - charts/**/charts/**
-    # disable for now (too many issues for something to rework from the container image)
+    # skips these charts, because their findings need a rework of the container image
     - charts/nfs-ganesha/**
     - charts/drupal/**
-    # disable as no easy solution for secret management for MariaDB
+    # skips DVWA, because MariaDB has no easy solution for secret management
     - charts/dvwa/**

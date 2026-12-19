@@ -1,16 +1,16 @@
 # Rancher
 
-Let's see how to run [Rancher](https://www.rancher.com/) ([docs](https://docs.ranchermanager.rancher.io/), [code](https://github.com/rancher/rancher)) in a Kubernetes cluster.
+This guide shows how to run [Rancher](https://www.rancher.com/) ([docs](https://docs.ranchermanager.rancher.io/), [code](https://github.com/rancher/rancher)) in a Kubernetes cluster.
 
 ## Configuration
 
-We'll use the [official Helm chart](https://github.com/rancher/rancher/tree/release/v2.12/chart) ([docs](https://ranchermanager.docs.rancher.com/getting-started/installation-and-upgrade/install-upgrade-on-a-kubernetes-cluster)):
+This guide uses the [official Helm chart](https://github.com/rancher/rancher/tree/release/v2.12/chart) ([docs](https://ranchermanager.docs.rancher.com/getting-started/installation-and-upgrade/install-upgrade-on-a-kubernetes-cluster)):
 
 - [values.yaml](https://github.com/rancher/rancher/blob/release/v2.12/chart/values.yaml)
 
 ## Deployment
 
-💡 Kubernetes objects will be installed in `cattle-system` namespace
+💡 The Kubernetes objects are installed in the `cattle-system` namespace.
 
 ```bash
 # adds Helm chart repository

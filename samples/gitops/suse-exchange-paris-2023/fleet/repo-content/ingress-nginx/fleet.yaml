@@ -12,7 +12,7 @@ targetCustomizations:
           controller:
             service:
               annotations:
-                # fix AKS with Kubernetes 1.24+ issue with Ingresses not accessible
+                # makes Ingresses reachable on AKS with Kubernetes 1.24 and later
                 service.beta.kubernetes.io/azure-load-balancer-health-probe-request-path: /healthz
     clusterSelector:
       matchLabels:

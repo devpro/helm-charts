@@ -12,8 +12,8 @@ export default defineConfig({
     // https://vitepress.dev/reference/default-theme-config
     nav: [
       { text: 'Home', link: '/' },
-      { text: 'Application guides', link: '/application-guides' },
-      { text: 'Custom charts', link: '/custom-charts' }
+      { text: 'Application guides', link: '/application-guides/' },
+      { text: 'Custom charts', link: '/custom-charts/' }
     ],
     // https://vitepress-sidebar.cdget.com/guide/options
     sidebar: generateSidebar({

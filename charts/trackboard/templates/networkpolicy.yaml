@@ -13,7 +13,7 @@ spec:
     - Ingress
     - Egress
   ingress:
-    # allow traffic only from the ingress controller namespace
+    # allows traffic from the namespace of the ingress controller only
     - from:
         - namespaceSelector:
             matchLabels:
@@ -28,7 +28,7 @@ spec:
           port: 53
         - protocol: TCP
           port: 53
-    # allows outbound HTTPS (for Google Fonts CDN)
+    # allows outbound HTTPS, because the app loads Google Fonts from its CDN
     - ports:
         - protocol: TCP
           port: 443

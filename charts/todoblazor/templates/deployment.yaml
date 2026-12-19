@@ -71,10 +71,8 @@ spec:
               value: {{ $.Values.dotnet.logLevels.framework }}
             - name: Logging__LogLevel__Devpro
               value: {{ $.Values.dotnet.logLevels.application }}
-            {{- if $.Values.dotnet.httpsRedirectionEnabled }}
             - name: Features__IsHttpsRedirectionEnabled
-              value: "true"
-            {{- end }}
+              value: {{ $.Values.dotnet.httpsRedirectionEnabled | quote }}
             {{- if .db.connectionStringSecretKeyRef }}
             - name: DatabaseSettings__ConnectionString
               valueFrom:
@@ -87,6 +85,10 @@ spec:
             {{- end }}
             - name: DatabaseSettings__DatabaseName
               value: {{ .db.databaseName }}
+            {{- range $index, $email := (.admin).emails }}
+            - name: Admin__Emails__{{ $index }}
+              value: {{ $email | quote }}
+            {{- end }}
       restartPolicy: Always
 {{- end }}
 {{ end }}

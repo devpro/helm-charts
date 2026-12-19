@@ -3,7 +3,7 @@ replicaCount: 1
 webgoat:
   image:
     repository: webgoat/webgoat
-    tag: "v2025.3"
+    tag: "v2026.5"
     pullPolicy: IfNotPresent
 
 service:
@@ -14,7 +14,7 @@ service:
 ingress:
   enabled: false
   className: ""
-  # subdomains are prefixed automatically from the base domain (e.g. webgoat.workshop.example.com and webwolf.workshop.example.com)
+  # prefixes the base domain with each application, e.g. webgoat.workshop.example.com and webwolf.workshop.example.com
   domain: ""
   tls:
     enabled: false

@@ -1,6 +1,6 @@
 name: PKG
 # title: Continuous Delivery (Packaging)
-# requirements: a "gh-pages" branch holding index.yaml, with index.tpl and placeholder.png for the index page, and Pages published from GitHub Actions
+# needs a "gh-pages" branch holding index.yaml, with index.tpl and placeholder.png for the index page, and Pages published from GitHub Actions
 
 on:
   push:
@@ -20,6 +20,4 @@ concurrency:
 jobs:
   helm-publication:
     name: Helm
-    uses: devpro/github-workflow-parts/.github/workflows/reusable-helm-publication.yml@398cf79719f90e41e3407bc9f060e297629d800d
-    with:
-      workflow-parts-version: 398cf79719f90e41e3407bc9f060e297629d800d
+    uses: devpro/github-workflow-parts/.github/workflows/reusable-helm-publication.yml@cab5721c896a7929bb84381a391df161e70facc9

@@ -3,9 +3,9 @@ front:
   host: sales-portal.random
   name: salesportal-wasmapp
   image: docker.io/devprofr/salesportal-wasmapp
-  # images are hosted on DockerHub: https://hub.docker.com/r/devprofr/salesportal-wasmapp/tags
-  tag: latest             # IMPORTANT: latest should never be used in Production
-  port: 80
+  # ref. https://hub.docker.com/r/devprofr/salesportal-wasmapp/tags
+  tag: "1.1.50507547938"
+  port: 8080
   replicaCount: 1
   healthEndpoint: /health
   db: {}
@@ -28,12 +28,31 @@ adapter:
   host: crm-adapter.random
   name: salesportal-crmadapterwebapi
   image: docker.io/devprofr/salesportal-crmadapterwebapi
-  # images are hosted on DockerHub: https://hub.docker.com/r/devprofr/salesportal-crmadapterwebapi/tags
-  tag: latest             # IMPORTANT: latest should never be used in Production
+  # ref. https://hub.docker.com/r/devprofr/salesportal-crmadapterwebapi/tags
+  tag: "1.1.50507547938"
   replicaCount: 1
   port: 8080
   healthEndpoint: /health
-  db: {}
+  db:
+    # -- sets the MongoDB connection string of the user accounts, ignored when connectionStringSecretKeyRef is set
+    connectionString: "someconnstring"
+    # -- reads the connection string from a Secret key, which keeps its password out of the values
+    connectionStringSecretKeyRef: {}
+    #   name: salesportal-db
+    #   key: connectionString
+    databaseName: "somedb"
+  access:
+    # -- limits the sign-in and link calls per minute, for all clients together
+    anonymousCallsPerMinute: 30
+    # -- creates this admin at start when no admin exists
+    initialAdmin:
+      email: ""
+      # -- sets the password, at least 12 characters, ignored when passwordSecretKeyRef is set
+      password: ""
+      # -- reads the password from a Secret key, which keeps it out of the values
+      passwordSecretKeyRef: {}
+      #   name: salesportal-admin
+      #   key: password
   extraEnv: []
   additionalPodLabels: {}
   tls:
@@ -45,19 +64,23 @@ data:
   host: crm-data.random
   name: salesportal-crmdatawebapi
   image: docker.io/devprofr/salesportal-crmdatawebapi
-  # images are hosted on DockerHub: https://hub.docker.com/r/devprofr/salesportal-crmdatawebapi/tags
-  tag: latest             # IMPORTANT: latest should never be used in Production
+  # ref. https://hub.docker.com/r/devprofr/salesportal-crmdatawebapi/tags
+  tag: "1.1.50507547938"
   replicaCount: 1
   port: 8080
   healthEndpoint: /health
   db:
-    # -- MongoDB connection string, ignored when connectionStringSecretKeyRef is set
+    # -- sets the MongoDB connection string, ignored when connectionStringSecretKeyRef is set
     connectionString: "someconnstring"
-    # -- Secret key holding the connection string, which keeps its password out of the values
+    # -- reads the connection string from a Secret key, which keeps its password out of the values
     connectionStringSecretKeyRef: {}
     #   name: salesportal-db
     #   key: connectionString
     databaseName: "somedb"
+  # -- reads the key the CRM Adapter sends to the CRM Data API from a Secret key, the chart creating one with a random key when empty
+  apiKeySecretKeyRef: {}
+  #   name: salesportal-crm-data
+  #   key: apiKey
   extraEnv: []
   additionalPodLabels: {}
   tls:
@@ -80,7 +103,7 @@ ingress:
   annotations: {}
     # cert-manager.io/cluster-issuer: letsencrypt-prod
 
-# embedded chart configuration: https://github.com/bitnami/charts/blob/main/bitnami/mongodb/values.yaml
+# configures the subchart: https://github.com/bitnami/charts/blob/main/bitnami/mongodb/values.yaml
 mongodb:
   enabled: false
   global:
@@ -92,7 +115,7 @@ mongodb:
       allowInsecureImages: true
   image:
     registry: docker.io
-    repository: bitnami/mongodb     # other options: chainguard/mongodb
-    tag: latest                     # IMPORTANT: latest should never be used in Production
+    repository: bitnami/mongodb     # accepts chainguard/mongodb too
+    tag: latest                     # must be a fixed version in production
   auth: {}
     # rootPassword: ""

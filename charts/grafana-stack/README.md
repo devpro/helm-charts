@@ -1,6 +1,6 @@
 # Helm chart for Grafana
 
-This Helm chart will install [Grafana stack](https://grafana.com/about/grafana-stack/) ([GitHub org](https://github.com/grafana)) on a Kubernetes cluster.
+This Helm chart installs [Grafana stack](https://grafana.com/about/grafana-stack/) ([GitHub org](https://github.com/grafana)) on a Kubernetes cluster.
 It is based on the [community Helm charts](https://github.com/grafana/helm-charts).
 
 Stack components:
@@ -12,12 +12,12 @@ Stack components:
 
 See also:
 
-- [CNCF: Intro to open source observability](https://community.cncf.io/events/details/cncf-cncf-online-programs-presents-cncf-live-webinar-intro-to-open-source-observability-with-grafana-prometheus-loki-and-tempo/) - November 16, 2021
+- [CNCF: Intro to open source observability](https://community.cncf.io/events/details/cncf-cncf-online-programs-presents-cncf-live-webinar-intro-to-open-source-observability-with-grafana-prometheus-loki-and-tempo/), November 16, 2021
 
 ## How to use
 
 ```bash
-# install with default parameters
+# installs with default parameters
 helm upgrade --install grafana-stack devpro/grafana-stack --create-namespace --namespace grafana
 
 # checks all pods are running after some time

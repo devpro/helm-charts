@@ -1,13 +1,13 @@
 # NeuVector
 
-Let's see how to run [NeuVector](https://github.com/neuvector/neuvector) in a Kubernetes cluster.
+This guide shows how to run [NeuVector](https://github.com/neuvector/neuvector) in a Kubernetes cluster.
 
 > [!NOTE]
-> Kubernetes objects will be installed in `neuvector` namespace
+> The Kubernetes objects are installed in the `neuvector` namespace.
 
 ## Repository
 
-We'll use the [official Helm chart](https://neuvector.github.io/neuvector-helm/):
+This guide uses the [official Helm chart](https://neuvector.github.io/neuvector-helm/):
 
 ```bash
 helm repo add neuvector https://neuvector.github.io/neuvector-helm/
@@ -60,7 +60,7 @@ Install the application:
 helm upgrade --install neuvector neuvector/core -f values.yaml --namespace neuvector --create-namespace
 ```
 
-Watch objects being created:
+Watch the creation of the objects:
 
 ```bash
 kubectl get all -n neuvector
@@ -68,7 +68,8 @@ kubectl get all -n neuvector
 
 ## First steps
 
-Open the website in a browser and by default use admin/admin for the initial login (if a connection timeout message is displayed, wait a little and retry).
+Open the website in a browser and log in with admin/admin, the default credentials.
+After a connection timeout, wait a little and try again.
 
 ## Clean-up
 

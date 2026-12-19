@@ -1,0 +1,13 @@
+# gives the bundled MongoDB a fixed name, so that the connection strings do not depend on the release name
+adapter:
+  db:
+    # must be valid, because the CRM Adapter parses it at startup
+    connectionString: mongodb://root:ci-only-password@ci-mongodb:27017/?authSource=admin
+data:
+  db:
+    connectionString: mongodb://root:ci-only-password@ci-mongodb:27017/?authSource=admin
+mongodb:
+  enabled: true
+  fullnameOverride: ci-mongodb
+  auth:
+    rootPassword: ci-only-password

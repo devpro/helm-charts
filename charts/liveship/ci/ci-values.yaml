@@ -1,2 +1,3 @@
-database:
-  uri: mongodb://ci-dummy-mongo:27017
+image:
+  repository: ci-dummy-registry/app
+  tag: ci
