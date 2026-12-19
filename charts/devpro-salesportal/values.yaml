@@ -33,7 +33,26 @@ adapter:
   replicaCount: 1
   port: 8080
   healthEndpoint: /health
-  db: {}
+  db:
+    # -- sets the MongoDB connection string of the user accounts, ignored when connectionStringSecretKeyRef is set
+    connectionString: "someconnstring"
+    # -- reads the connection string from a Secret key, which keeps its password out of the values
+    connectionStringSecretKeyRef: {}
+    #   name: salesportal-db
+    #   key: connectionString
+    databaseName: "somedb"
+  access:
+    # -- limits the sign-in and link calls per minute, for all clients together
+    anonymousCallsPerMinute: 30
+    # -- creates this admin at start when no admin exists
+    initialAdmin:
+      email: ""
+      # -- sets the password, at least 12 characters, ignored when passwordSecretKeyRef is set
+      password: ""
+      # -- reads the password from a Secret key, which keeps it out of the values
+      passwordSecretKeyRef: {}
+      #   name: salesportal-admin
+      #   key: password
   extraEnv: []
   additionalPodLabels: {}
   tls:
@@ -58,6 +77,10 @@ data:
     #   name: salesportal-db
     #   key: connectionString
     databaseName: "somedb"
+  # -- reads the key the CRM Adapter sends to the CRM Data API from a Secret key, the chart creating one with a random key when empty
+  apiKeySecretKeyRef: {}
+  #   name: salesportal-crm-data
+  #   key: apiKey
   extraEnv: []
   additionalPodLabels: {}
   tls:

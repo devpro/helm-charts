@@ -36,6 +36,10 @@ helm upgrade --install sales-portal . -f values.yaml --namespace sales-portal --
   --set mongodb.auth.rootPassword=admin \
   --set data.db.connectionString=mongodb://root:admin@sales-portal-mongodb:27017/sales-portal?authSource=admin \
   --set data.db.databaseName=sales-portal \
+  --set adapter.db.connectionString=mongodb://root:admin@sales-portal-mongodb:27017/sales-portal?authSource=admin \
+  --set adapter.db.databaseName=sales-portal \
+  --set adapter.access.initialAdmin.email=admin@example.com \
+  --set adapter.access.initialAdmin.password=change-this-password \
   --set ingress.enabled=true \
   --set ingress.className=ngrok \
   --set front.host=sales-portal.devpro.ngrok.dev \

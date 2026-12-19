@@ -29,10 +29,24 @@ mongodb:
   enabled: true
   auth:
     rootPassword: admin
+adapter:
+  db:
+    connectionString: mongodb://root:admin@sales-portal-mongodb:27017/sales-portal?authSource=admin
+    databaseName: sales-portal
 data:
   db:
     connectionString: mongodb://root:admin@sales-portal-mongodb:27017/sales-portal?authSource=admin
     databaseName: sales-portal
+```
+
+```yaml [First admin]
+adapter:
+  access:
+    initialAdmin:
+      email: admin@my.domain
+      passwordSecretKeyRef:
+        name: salesportal-admin
+        key: password
 ```
 
 ```yaml [NGINX Ingress & cert-manager]
@@ -52,6 +66,15 @@ data:
 :::
 
 ## Deployment
+
+Create the Secret of the first admin password, when the values name it:
+
+```bash
+kubectl create secret generic salesportal-admin --from-literal=password=<password> -n sales-portal
+```
+
+The chart creates the key that the CRM Adapter sends to the CRM Data API.
+The admin signs in with the email and this password, then invites the other users from the **Users** page.
 
 Install the application:
 

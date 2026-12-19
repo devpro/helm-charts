@@ -1,0 +1,102 @@
+suite: access
+templates:
+  - deployment.yaml
+  - secret.yaml
+release:
+  name: sales-portal
+  namespace: sales-portal
+tests:
+  - it: creates a random key for the CRM Data API when no Secret is named
+    template: secret.yaml
+    asserts:
+      - isKind:
+          of: Secret
+      - equal:
+          path: metadata.name
+          value: sales-portal-crm-data-api-key
+      - matchRegex:
+          path: data.apiKey
+          pattern: ^[A-Za-z0-9+/=]{56}$
+  - it: creates no key when the values name a Secret
+    template: secret.yaml
+    set:
+      data.apiKeySecretKeyRef:
+        name: salesportal-crm-data
+        key: apiKey
+    asserts:
+      - hasDocuments:
+          count: 0
+  - it: gives the same key to the CRM Adapter and to the CRM Data API
+    template: deployment.yaml
+    asserts:
+      - documentIndex: 1
+        contains:
+          path: spec.template.spec.containers[0].env
+          content:
+            name: CrmDataWebApi__ApiKey
+            valueFrom:
+              secretKeyRef:
+                name: sales-portal-crm-data-api-key
+                key: apiKey
+      - documentIndex: 2
+        contains:
+          path: spec.template.spec.containers[0].env
+          content:
+            name: Authentication__ApiKey
+            valueFrom:
+              secretKeyRef:
+                name: sales-portal-crm-data-api-key
+                key: apiKey
+  - it: gives no key and no access settings to the web app
+    template: deployment.yaml
+    documentIndex: 0
+    asserts:
+      - notContains:
+          path: spec.template.spec.containers[0].env
+          content:
+            name: Authentication__ApiKey
+          any: true
+      - notContains:
+          path: spec.template.spec.containers[0].env
+          content:
+            name: Access__AnonymousCallsPerMinute
+          any: true
+  - it: reads the password of the first admin from the named Secret
+    template: deployment.yaml
+    documentIndex: 1
+    set:
+      adapter.access.initialAdmin:
+        email: admin@example.com
+        passwordSecretKeyRef:
+          name: salesportal-admin
+          key: password
+    asserts:
+      - contains:
+          path: spec.template.spec.containers[0].env
+          content:
+            name: Access__InitialAdmin__Email
+            value: admin@example.com
+      - contains:
+          path: spec.template.spec.containers[0].env
+          content:
+            name: Access__InitialAdmin__Password
+            valueFrom:
+              secretKeyRef:
+                name: salesportal-admin
+                key: password
+  - it: refuses an admin email without a password
+    template: deployment.yaml
+    set:
+      adapter.access.initialAdmin.email: admin@example.com
+    asserts:
+      - failedTemplate:
+          errorMessage: adapter.access.initialAdmin.password or passwordSecretKeyRef is required with the email
+  - it: trusts the forwarded scheme in the CRM Adapter, so that the session cookie is Secure behind the ingress
+    template: deployment.yaml
+    documentIndex: 1
+    asserts:
+      - contains:
+          path: spec.template.spec.containers[0].env
+          content:
+            name: ASPNETCORE_FORWARDEDHEADERS_ENABLED
+            value: "true"

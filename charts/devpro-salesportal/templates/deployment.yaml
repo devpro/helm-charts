@@ -107,6 +107,34 @@ spec:
             - name: MongoDb__DatabaseName
               value: {{ .db.databaseName }}
             {{- end }}
+            {{- if eq .name $.Values.adapter.name }}
+            # trusts the scheme the ingress forwards, so that the session cookie is marked Secure behind TLS termination
+            - name: ASPNETCORE_FORWARDEDHEADERS_ENABLED
+              value: "true"
+            - name: CrmDataWebApi__ApiKey
+              {{- include "salesportal.apiKeyEnv" $ | nindent 14 }}
+            - name: Access__AnonymousCallsPerMinute
+              value: {{ .access.anonymousCallsPerMinute | quote }}
+            {{- with .access.initialAdmin }}
+            {{- if .email }}
+            - name: Access__InitialAdmin__Email
+              value: {{ .email | quote }}
+            - name: Access__InitialAdmin__Password
+            {{- if .passwordSecretKeyRef }}
+              valueFrom:
+                secretKeyRef:
+                  name: {{ .passwordSecretKeyRef.name }}
+                  key: {{ .passwordSecretKeyRef.key }}
+            {{- else }}
+              value: {{ required "adapter.access.initialAdmin.password or passwordSecretKeyRef is required with the email" .password | quote }}
+            {{- end }}
+            {{- end }}
+            {{- end }}
+            {{- end }}
+            {{- if eq .name $.Values.data.name }}
+            - name: Authentication__ApiKey
+              {{- include "salesportal.apiKeyEnv" $ | nindent 14 }}
+            {{- end }}
       restartPolicy: Always
 {{- end }}
 {{ end }}
