@@ -30,6 +30,8 @@ jobs:
     name: Docs
     uses: devpro/github-workflow-parts/.github/workflows/reusable-node-quality.yml@cab5721c896a7929bb84381a391df161e70facc9
     with:
+      # runs on the site that the build and the tests leave in public
+      custom-tests: npm run test:e2e
       job-name: Docs
 
   charts:

@@ -1,3 +1,8 @@
+runner:
+  images:
+    # provides the system libraries that Chromium loads, which the default image lacks
+    docs: ghcr.io/devpro/ubuntu-node-playwright:latest
+
 workflow:
   skipJobs:
     # runs on GitHub only, on a runner thrown away after the job

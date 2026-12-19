@@ -95,6 +95,13 @@ Build the website and check its pages, links, assets and search index, as the pi
 npm test
 ```
 
+Test the built website in Chromium, with the Playwright tests of the `e2e` folder:
+
+```bash
+npx playwright install chromium
+npm run test:e2e
+```
+
 ### Markdown tips
 
 - Alerts

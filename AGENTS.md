@@ -12,6 +12,7 @@ Target platform is Linux with Docker, including WSL2, and `bash`.
 - **`charts/`**: the source of every chart, one directory per chart.
   [Helm Chart Releaser](https://github.com/helm/chart-releaser) supports neither multiple chart directories nor nested levels, so every chart lives directly under `charts/` and nowhere else.
 - **`docs/`**: the VitePress site, with application guides in `docs/application-guides` and custom chart documentation in `docs/custom-charts`.
+- **`e2e/`**: the Playwright tests of the site, which go through the page objects of `e2e/pages`.
 - **`samples/`**: example manifests and values.
 - **`scripts/`**: helper scripts, including `add_helm_repo.sh` which adds the dependency repositories the charts need.
 
@@ -26,6 +27,7 @@ scripts/validate_charts.sh [charts/<chart>]                               # vali
 untt charts/<chart>                                                       # run the chart unit tests (helm-unittest binary)
 npm run docs:dev                                                          # serve the documentation site
 npm test                                                                  # build the documentation site and check its pages and links
+npm run test:e2e                                                          # test the built site in Chromium (Playwright), after npm test
 ```
 
 ## Releasing a chart
