@@ -41,6 +41,17 @@ adapter:
     #   name: salesportal-db
     #   key: connectionString
     databaseName: "somedb"
+  crm:
+    # -- names the CRM the adapter calls: CrmDataWebApi or EspoCrm
+    provider: CrmDataWebApi
+  # configures the EspoCrm provider, for an EspoCRM installed outside this chart
+  espoCrm:
+    # -- sets the address of EspoCRM, without /api/v1
+    url: ""
+    # -- reads the key of the EspoCRM API user from a Secret key, required by the EspoCrm provider
+    apiKeySecretKeyRef: {}
+    #   name: salesportal-espocrm
+    #   key: apiKey
   access:
     # -- limits the sign-in and link calls per minute, for all clients together
     anonymousCallsPerMinute: 30

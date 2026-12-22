@@ -49,6 +49,19 @@ adapter:
         key: password
 ```
 
+```yaml [EspoCRM]
+adapter:
+  crm:
+    provider: EspoCrm
+  espoCrm:
+    url: https://crm.my.domain
+    apiKeySecretKeyRef:
+      name: salesportal-espocrm
+      key: apiKey
+data:
+  enabled: false
+```
+
 ```yaml [NGINX Ingress & cert-manager]
 ingress:
   enabled: true
@@ -71,6 +84,13 @@ Create the Secret of the first admin password, when the values name it:
 
 ```bash
 kubectl create secret generic salesportal-admin --from-literal=password=<password> -n sales-portal
+```
+
+Create the Secret of the EspoCRM API key, when the values select the EspoCrm provider.
+The chart does not install EspoCRM, and the [contributing guide](https://github.com/devpro/sales-portal/blob/main/CONTRIBUTING.md#crm) of Sales Portal describes the API user it needs:
+
+```bash
+kubectl create secret generic salesportal-espocrm --from-literal=apiKey=<api-key> -n sales-portal
 ```
 
 The chart creates the key that the CRM Adapter sends to the CRM Data API.

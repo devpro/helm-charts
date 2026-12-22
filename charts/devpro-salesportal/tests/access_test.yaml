@@ -84,6 +84,52 @@ tests:
               secretKeyRef:
                 name: salesportal-admin
                 key: password
+  - it: calls the CRM Data API by default
+    template: deployment.yaml
+    documentIndex: 1
+    asserts:
+      - contains:
+          path: spec.template.spec.containers[0].env
+          content:
+            name: Crm__Provider
+            value: CrmDataWebApi
+      - notContains:
+          path: spec.template.spec.containers[0].env
+          content:
+            name: EspoCrm__Url
+          any: true
+  - it: gives the address and the key of EspoCRM to the CRM Adapter
+    template: deployment.yaml
+    documentIndex: 1
+    set:
+      adapter.crm.provider: EspoCrm
+      adapter.espoCrm:
+        url: https://crm.example.com
+        apiKeySecretKeyRef:
+          name: salesportal-espocrm
+          key: apiKey
+    asserts:
+      - contains:
+          path: spec.template.spec.containers[0].env
+          content:
+            name: EspoCrm__Url
+            value: https://crm.example.com
+      - contains:
+          path: spec.template.spec.containers[0].env
+          content:
+            name: EspoCrm__ApiKey
+            valueFrom:
+              secretKeyRef:
+                name: salesportal-espocrm
+                key: apiKey
+  - it: refuses the EspoCrm provider without a key
+    template: deployment.yaml
+    set:
+      adapter.crm.provider: EspoCrm
+      adapter.espoCrm.url: https://crm.example.com
+    asserts:
+      - failedTemplate:
+          errorMessage: adapter.espoCrm.apiKeySecretKeyRef is required with the EspoCrm provider
   - it: refuses an admin email without a password
     template: deployment.yaml
     set:

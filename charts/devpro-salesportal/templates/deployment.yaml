@@ -117,6 +117,20 @@ spec:
               value: "true"
             - name: CrmDataWebApi__ApiKey
               {{- include "salesportal.apiKeyEnv" $ | nindent 14 }}
+            - name: Crm__Provider
+              value: {{ .crm.provider | quote }}
+            {{- if eq .crm.provider "EspoCrm" }}
+            - name: EspoCrm__Url
+              value: {{ required "adapter.espoCrm.url is required with the EspoCrm provider" .espoCrm.url | quote }}
+            {{- if not .espoCrm.apiKeySecretKeyRef }}
+            {{- fail "adapter.espoCrm.apiKeySecretKeyRef is required with the EspoCrm provider" }}
+            {{- end }}
+            - name: EspoCrm__ApiKey
+              valueFrom:
+                secretKeyRef:
+                  name: {{ .espoCrm.apiKeySecretKeyRef.name }}
+                  key: {{ .espoCrm.apiKeySecretKeyRef.key }}
+            {{- end }}
             - name: Access__AnonymousCallsPerMinute
               value: {{ .access.anonymousCallsPerMinute | quote }}
             {{- with .access.initialAdmin }}
